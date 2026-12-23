@@ -2,6 +2,29 @@
   display: block;
 }
 
+.crud-table {
+  .col-actions {
+    width: 82px;
+  }
+
+  @media (max-width: 1400px) {
+    font-size: 0.85rem;
+
+    thead th,
+    tbody td {
+      padding: 10px 8px;
+    }
+
+    .col-index {
+      width: 44px;
+    }
+
+    .col-actions {
+      width: 64px;
+    }
+  }
+}
+
 .filter-item-date {
   flex: 0 1 170px;
   min-width: 155px;

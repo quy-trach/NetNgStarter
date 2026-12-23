@@ -98,7 +98,7 @@
     "toggle": "Đóng hoặc mở điều hướng",
     "collapse": "Thu gọn điều hướng",
     "expand": "Mở rộng điều hướng",
-    "security": "2. Bảo mật và thông tin",
+    "security": "2. Bảo mật & Hệ thống",
     "detailsLoadLater": "Chưa có chức năng con.",
     "loadFailed": "Không thể tải menu. Vui lòng thử lại."
   },
@@ -135,7 +135,7 @@
     "copyright": "© 2026 NetNgStarter · Bộ khung .NET 10 & Angular 19"
   },
   "security": {
-    "title": "2. Bảo mật và thông tin",
+    "title": "2. Bảo mật & Hệ thống",
     "accounts": {
       "title": "Danh sách tài khoản",
       "addAccount": "Thêm tài khoản",

@@ -61,7 +61,17 @@ export class AppComponent {
       this.language = event.lang === 'en' ? 'en' : 'vi';
       this.document.documentElement.lang = this.language;
       if (this.functionRows.length > 0) {
+        const expandedIds = new Set(
+          this.navigationGroups.filter((g) => g.expanded).map((g) => g.functionId),
+        );
         this.navigationGroups = this.buildNavigation(this.functionRows);
+        if (expandedIds.size > 0) {
+          for (const group of this.navigationGroups) {
+            group.expanded = expandedIds.has(group.functionId);
+          }
+        } else {
+          this.expandActiveParent(this.router.url);
+        }
       }
     });
     this.authService.authenticationChanges.subscribe((isAuthenticated) => {

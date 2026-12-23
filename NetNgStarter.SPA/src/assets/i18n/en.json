@@ -98,7 +98,7 @@
     "toggle": "Toggle navigation",
     "collapse": "Collapse navigation",
     "expand": "Expand navigation",
-    "security": "2. Security and information",
+    "security": "2. Security & System",
     "detailsLoadLater": "No child functions are configured.",
     "loadFailed": "Could not load the menu. Please try again."
   },
@@ -135,7 +135,7 @@
     "copyright": "© 2026 NetNgStarter · .NET 10 & Angular 19 Starter Kit"
   },
   "security": {
-    "title": "2. Security and information",
+    "title": "2. Security & System",
     "accounts": {
       "title": "Account list",
       "addAccount": "Add account",
