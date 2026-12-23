@@ -131,7 +131,7 @@
     "sessionExpired": "Your session has expired. Please sign in again.",
     "connectionError": "Unable to connect to the server. Check that the API is running and try again.",
     "requestFailed": "The request could not be completed. Please try again.",
-    "systemSecure": "256-bit SSL Secured",
+    "systemSecure": "Secure sign-in",
     "copyright": "© 2026 NetNgStarter · .NET 10 & Angular 19 Starter Kit"
   },
   "security": {

@@ -131,7 +131,7 @@
     "sessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
     "connectionError": "Không thể kết nối máy chủ. Kiểm tra API đang chạy và thử lại.",
     "requestFailed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
-    "systemSecure": "Bảo mật SSL 256-bit",
+    "systemSecure": "Bảo mật đăng nhập",
     "copyright": "© 2026 NetNgStarter · Bộ khung .NET 10 & Angular 19"
   },
   "security": {
