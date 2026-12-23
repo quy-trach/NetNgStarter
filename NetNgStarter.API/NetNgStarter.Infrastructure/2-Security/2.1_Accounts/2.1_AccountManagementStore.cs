@@ -293,6 +293,18 @@ public sealed class AccountManagementStore(
             return new(AccountMutationStatus.Conflict, Error: "security.accounts.messages.concurrencyConflict");
         }
 
+        if (!request.IsActive || !string.IsNullOrWhiteSpace(passwordHash))
+        {
+            var revokeReason = !request.IsActive ? "AccountDeactivated" : "PasswordChanged";
+            await dbContext.RefreshTokens
+                .Where(rt => rt.AppUserId == account.AppUserId && rt.RevokedAtUtc == null)
+                .ExecuteUpdateAsync(
+                    setters => setters
+                        .SetProperty(rt => rt.RevokedAtUtc, now)
+                        .SetProperty(rt => rt.RevokedReason, revokeReason),
+                    cancellationToken);
+        }
+
         securityCache.InvalidateUser(account.AppUserId);
 
         return new(

@@ -1,12 +1,22 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { LoginRequest, LoginResponse } from './auth.models';
+import {
+  BehaviorSubject,
+  EMPTY,
+  Observable,
+  catchError,
+  finalize,
+  shareReplay,
+  tap,
+  throwError,
+} from 'rxjs';
+import { LoginRequest, LoginResponse, LogoutRequest, RefreshTokenRequest } from './auth.models';
 import { apiBaseUrl } from '../api-config';
 import { CacheService } from '../services/cache.service';
 
 const accessTokenKey = 'app.access-token';
+const refreshTokenKey = 'app.refresh-token';
 const userKey = 'app.user';
 
 export interface UserSession {
@@ -24,6 +34,9 @@ export class AuthService {
   // Modern Angular Signals state
   readonly currentUser = signal<UserSession | null>(this.parseStoredSession());
   readonly isAuthenticatedSignal = computed(() => !!this.currentUser());
+
+  // Deduplicates concurrent 401 refresh attempts into a single in-flight request
+  private refreshInFlight$: Observable<LoginResponse> | null = null;
 
   constructor(
     private readonly http: HttpClient,
@@ -51,27 +64,61 @@ export class AuthService {
     return localStorage.getItem(accessTokenKey);
   }
 
+  get refreshToken(): string | null {
+    return localStorage.getItem(refreshTokenKey);
+  }
+
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${apiBaseUrl}/auth/login`, request).pipe(
-      tap((response) => {
-        localStorage.setItem(accessTokenKey, response.accessToken);
-        localStorage.setItem(userKey, response.displayName);
-
-        const session: UserSession = {
-          userId: this.extractUserIdFromToken(response.accessToken),
-          username: this.extractUsernameFromToken(response.accessToken),
-          displayName: response.displayName,
-          accessToken: response.accessToken,
-        };
-        this.currentUser.set(session);
-        this.authenticationState.next(true);
-      }),
+      tap((response) => this.persistSession(response)),
     );
   }
 
+  refreshSession(): Observable<LoginResponse> {
+    if (this.refreshInFlight$) {
+      return this.refreshInFlight$;
+    }
+
+    const token = this.refreshToken;
+    if (!token) {
+      return throwError(() => new Error('No refresh token available.'));
+    }
+
+    const body: RefreshTokenRequest = { refreshToken: token };
+    this.refreshInFlight$ = this.http
+      .post<LoginResponse>(`${apiBaseUrl}/auth/refresh`, body)
+      .pipe(
+        tap((response) => this.persistSession(response)),
+        finalize(() => {
+          this.refreshInFlight$ = null;
+        }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+
+    return this.refreshInFlight$;
+  }
+
   logout(): void {
+    const token = this.refreshToken;
     this.clearSession();
     void this.router.navigateByUrl('/');
+
+    if (token) {
+      const body: LogoutRequest = { refreshToken: token };
+      this.http
+        .post<void>(`${apiBaseUrl}/auth/logout`, body)
+        .pipe(catchError(() => EMPTY))
+        .subscribe();
+    }
+  }
+
+  revokeAllSessions(): Observable<void> {
+    return this.http.post<void>(`${apiBaseUrl}/auth/revoke-all`, {}).pipe(
+      finalize(() => {
+        this.clearSession();
+        void this.router.navigateByUrl('/');
+      }),
+    );
   }
 
   expireSession(): void {
@@ -84,9 +131,27 @@ export class AuthService {
     this.currentUser.update((current) => (current ? { ...current, displayName } : null));
   }
 
+  private persistSession(response: LoginResponse): void {
+    localStorage.setItem(accessTokenKey, response.accessToken);
+    if (response.refreshToken) {
+      localStorage.setItem(refreshTokenKey, response.refreshToken);
+    }
+    localStorage.setItem(userKey, response.displayName);
+
+    const session: UserSession = {
+      userId: this.extractUserIdFromToken(response.accessToken),
+      username: this.extractUsernameFromToken(response.accessToken),
+      displayName: response.displayName,
+      accessToken: response.accessToken,
+    };
+    this.currentUser.set(session);
+    this.authenticationState.next(true);
+  }
+
   private clearSession(): void {
     this.cacheService.clearCache();
     localStorage.removeItem(accessTokenKey);
+    localStorage.removeItem(refreshTokenKey);
     localStorage.removeItem(userKey);
     this.currentUser.set(null);
     this.authenticationState.next(false);

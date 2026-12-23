@@ -36,10 +36,12 @@ public static class DependencyInjection
                     errorNumbersToAdd: null)));
 
         services.AddScoped<IAccountAuthenticationStore, AccountAuthenticationStore>();
+        services.AddScoped<IRefreshTokenStore, RefreshTokenStore>();
         services.AddScoped<IAccountManagementStore, AccountManagementStore>();
         services.AddScoped<IFunctionManagementStore, FunctionManagementStore>();
         services.AddScoped<IStorageService, LocalStorageService>();
         services.AddSingleton<IPasswordHashService, PasswordHashService>();
+        services.AddSingleton<IRefreshTokenService, RefreshTokenService>();
         return services;
     }
 }
