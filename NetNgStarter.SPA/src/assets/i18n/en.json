@@ -389,6 +389,34 @@
         "cannotModifySystemAdmin": "Cannot restrict action permissions for a System Administrator (SYSTEM_ADMIN) account."
       }
     },
+    "auditLogs": {
+      "title": "Audit Logs",
+      "searchPlaceholder": "Search by actor, entity, ID, IP, or value...",
+      "timestamp": "Timestamp",
+      "actor": "Actor",
+      "systemActor": "System",
+      "action": "Action",
+      "entity": "Entity",
+      "entityName": "Entity Type",
+      "changedColumns": "Changed Fields",
+      "ipAddress": "IP Address",
+      "traceId": "Trace ID",
+      "fromDate": "From Date",
+      "toDate": "To Date",
+      "viewDiff": "View Diff",
+      "detailTitle": "Audit Log Details",
+      "field": "Field",
+      "oldValue": "Previous Value",
+      "newValue": "New Value",
+      "fullSnapshot": "Full initial record",
+      "deletedSnapshot": "Deleted record snapshot",
+      "empty": "No audit logs recorded yet.",
+      "actions": {
+        "CREATE": "Created",
+        "UPDATE": "Updated",
+        "DELETE": "Deleted"
+      }
+    },
     "eyebrow": "SECURITY & ACCESS CONTROL"
   },
   "imageUploader": {

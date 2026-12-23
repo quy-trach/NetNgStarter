@@ -131,7 +131,71 @@ public static class DatabaseSeeder
             });
         }
 
+        var newlySeededAuditLogsFunction = false;
+        var auditLogsFunction = await dbContext.Functions
+            .FirstOrDefaultAsync(f => f.FunctionCode == "ADMIN_AUDIT_LOGS", cancellationToken);
+
+        if (auditLogsFunction is null)
+        {
+            auditLogsFunction = new Function
+            {
+                ParentFunctionId = securityModule.FunctionId,
+                FunctionCode = "ADMIN_AUDIT_LOGS",
+                NameVi = "2.3. Nhật ký hệ thống",
+                NameEn = "2.3. Audit Logs",
+                FunctionType = "ADMIN",
+                Route = "/security/audit-logs",
+                Icon = "clock-history",
+                DisplayOrder = 3,
+                IsSystemFunction = true,
+                IsActive = true,
+                CreatedAt = now
+            };
+            dbContext.Functions.Add(auditLogsFunction);
+            newlySeededAuditLogsFunction = true;
+        }
+
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        if (newlySeededAuditLogsFunction && await dbContext.AppUsers.AnyAsync(cancellationToken))
+        {
+            var adminUserIds = await dbContext.UserRoles
+                .AsNoTracking()
+                .Where(ur => ur.AppUser.IsActive && ur.Role.IsActive && ur.Role.RoleCode == "SYSTEM_ADMIN")
+                .Select(ur => ur.AppUserId)
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
+            foreach (var adminUserId in adminUserIds)
+            {
+                var hasAnyExplicitPermission = await dbContext.UserFunctionPermissions
+                    .AnyAsync(p => p.AppUserId == adminUserId, cancellationToken);
+
+                var alreadyHasAuditPermission = await dbContext.UserFunctionPermissions
+                    .AnyAsync(
+                        p => p.AppUserId == adminUserId && p.FunctionId == auditLogsFunction.FunctionId,
+                        cancellationToken);
+
+                if (hasAnyExplicitPermission && !alreadyHasAuditPermission)
+                {
+                    dbContext.UserFunctionPermissions.Add(new UserFunctionPermission
+                    {
+                        AppUserId = adminUserId,
+                        FunctionId = auditLogsFunction.FunctionId,
+                        CanView = true,
+                        CanCreate = true,
+                        CanUpdate = true,
+                        CanDelete = true,
+                        CanExport = true,
+                        CanExportPdf = true,
+                        AssignedAt = now,
+                        AssignedByUserId = adminUserId
+                    });
+                }
+            }
+
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
 
         // 3. Seed default administrator account if no users exist yet
         if (!await dbContext.AppUsers.AnyAsync(cancellationToken))

@@ -389,6 +389,34 @@
         "cannotModifySystemAdmin": "Không thể giới hạn quyền thao tác của tài khoản Quản trị hệ thống (SYSTEM_ADMIN)."
       }
     },
+    "auditLogs": {
+      "title": "Nhật ký hệ thống",
+      "searchPlaceholder": "Tìm theo người thao tác, bảng, ID, IP hoặc giá trị...",
+      "timestamp": "Thời gian",
+      "actor": "Người thực hiện",
+      "systemActor": "Hệ thống",
+      "action": "Hành động",
+      "entity": "Đối tượng",
+      "entityName": "Loại dữ liệu",
+      "changedColumns": "Trường thay đổi",
+      "ipAddress": "Địa chỉ IP",
+      "traceId": "Mã truy vết",
+      "fromDate": "Từ ngày",
+      "toDate": "Đến ngày",
+      "viewDiff": "Xem chi tiết thay đổi",
+      "detailTitle": "Chi tiết nhật ký thay đổi",
+      "field": "Trường dữ liệu",
+      "oldValue": "Giá trị cũ",
+      "newValue": "Giá trị mới",
+      "fullSnapshot": "Toàn bộ bản ghi tạo mới",
+      "deletedSnapshot": "Bản ghi trước khi xóa",
+      "empty": "Chưa có nhật ký thay đổi nào.",
+      "actions": {
+        "CREATE": "Thêm mới",
+        "UPDATE": "Cập nhật",
+        "DELETE": "Xóa"
+      }
+    },
     "eyebrow": "BẢO MẬT VÀ PHÂN QUYỀN"
   },
   "imageUploader": {
