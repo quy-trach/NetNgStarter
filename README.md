@@ -102,7 +102,9 @@ NetNgStarter/
 │   ├── src/app/shared/                    # 11 Reusable UI Components, *hasPermission, crud-patterns.scss
 │   └── src/assets/i18n/                   # Synchronized VI/EN dictionaries (vi.json, en.json)
 │
-├── GEMINI.md                              # Architecture & UI/Git Development Standards
+├── docs/
+│   ├── ARCHITECTURE.md                    # Engineering, Security & UI Development Standards
+│   └── screenshots/                       # UI Showcase Gallery
 └── README.md
 ```
 
