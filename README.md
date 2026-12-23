@@ -35,6 +35,38 @@
 
 ---
 
+## 📸 Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <strong>Sign In (Bilingual VI / EN)</strong><br />
+      <img src="docs/screenshots/01-login.png" alt="NetNgStarter Login Screen" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>Starter Home Workspace</strong><br />
+      <img src="docs/screenshots/02-home.png" alt="NetNgStarter Home Workspace" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <strong>2.1 Account Management</strong><br />
+      <img src="docs/screenshots/03-accounts.png" alt="2.1 Account Management" width="100%" />
+    </td>
+    <td width="50%" align="center">
+      <strong>2.2 Function Catalog (Dynamic Navigation)</strong><br />
+      <img src="docs/screenshots/05-functions.png" alt="2.2 Function Catalog" width="100%" />
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <strong>2.1 Account Authorizations — 6-Action Permission Matrix & Admin Self-Lockout Safeguard</strong><br />
+  <img src="docs/screenshots/04-authorizations.png" alt="Account Authorizations - 6-Action RBAC Matrix" width="100%" />
+</p>
+
+---
+
 ## 📁 Solution Structure
 
 ```text
