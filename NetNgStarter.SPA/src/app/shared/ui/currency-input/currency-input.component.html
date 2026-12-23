@@ -1,0 +1,37 @@
+<div class="currency-input-wrapper" [class.is-disabled]="disabled" [class.has-error]="isInvalid">
+  <div class="input-container">
+    <div class="input-icon-left" *ngIf="icon">
+      <i class="bi" [ngClass]="icon" aria-hidden="true"></i>
+    </div>
+
+    <input
+      #inputEl
+      type="text"
+      inputmode="numeric"
+      [id]="id"
+      [name]="name"
+      class="form-control currency-control"
+      [class.has-icon]="!!icon"
+      [class.has-unit]="!!unit"
+      [class.is-invalid]="isInvalid"
+      [value]="formattedValue"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [required]="required"
+      autocomplete="off"
+      (input)="onInput($event)"
+      (blur)="onBlur()"
+      (paste)="onPaste($event)" />
+
+    <div class="input-unit-right" *ngIf="unit">
+      <span class="unit-text">{{ unit }}</span>
+    </div>
+  </div>
+
+  <!-- Words Preview Banner (Banking Style) -->
+  <div class="currency-words-banner" *ngIf="showWords && words" role="status" aria-live="polite">
+    <i class="bi bi-chat-square-quote words-icon" aria-hidden="true"></i>
+    <span class="words-prefix">{{ 'common.inWords' | translate }}:</span>
+    <strong class="words-content">{{ words }}</strong>
+  </div>
+</div>

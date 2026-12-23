@@ -1,0 +1,45 @@
+# .NET
+**/bin/
+**/obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Angular / Node
+**/node_modules/
+**/dist/
+**/.angular/
+npm-debug.log*
+
+# Local configuration and secrets
+**/appsettings.Local.json
+**/appsettings*.json
+!**/appsettings.example.json
+**/secrets.json
+.env
+.env.*
+!.env.example
+
+# IDE
+.vs/
+.idea/
+.vscode/*.local.json
+
+# OS / Build artifacts
+*.bin
+*.obj
+*.o
+build/
+dist/
+
+# Uploaded runtime assets
+**/wwwroot/uploads/*
+!**/wwwroot/uploads/.gitkeep
+
+# Serilog rolling logs
+**/Logs/
+
+# Local ad-hoc SQL scripts & commercial license files
+*.sql
+*.lic

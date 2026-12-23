@@ -1,0 +1,122 @@
+.currency-input-wrapper {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+
+  &.is-disabled {
+    opacity: 0.65;
+    pointer-events: none;
+  }
+}
+
+.input-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.currency-control {
+  width: 100%;
+  height: 40px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--app-border, #d0ded6);
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: var(--app-text, #2b3f36);
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+  &:focus {
+    border-color: var(--app-primary-focus, #3b715c);
+    box-shadow: var(--form-control-focus-shadow, 0 0 0 0.2rem rgba(59, 113, 92, 0.16));
+    outline: none;
+  }
+
+  &.has-icon {
+    padding-left: 38px;
+  }
+
+  &.has-unit {
+    padding-right: 58px;
+  }
+
+  &.is-invalid {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+  }
+}
+
+.input-icon-left {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  color: #6b7280;
+  font-size: 1.1rem;
+}
+
+.input-unit-right {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+
+  .unit-text {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #4b5563;
+    background-color: #f3f4f6;
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid #e5e7eb;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Words Preview Banner (Banking Style) */
+.currency-words-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  animation: fadeInWords 0.2s ease-in-out;
+
+  .words-icon {
+    font-size: 0.85rem;
+    color: #15803d;
+    flex-shrink: 0;
+  }
+
+  .words-prefix {
+    font-weight: 500;
+    opacity: 0.85;
+  }
+
+  .words-content {
+    font-weight: 700;
+    color: #14532d;
+    font-style: italic;
+  }
+}
+
+@keyframes fadeInWords {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

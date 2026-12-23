@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/NetNgStarter.API/">
+    <Project Path="NetNgStarter.API/NetNgStarter.Api/NetNgStarter.Api.csproj" />
+    <Project Path="NetNgStarter.API/NetNgStarter.Application/NetNgStarter.Application.csproj" />
+    <Project Path="NetNgStarter.API/NetNgStarter.Domain/NetNgStarter.Domain.csproj" />
+    <Project Path="NetNgStarter.API/NetNgStarter.Infrastructure/NetNgStarter.Infrastructure.csproj" />
+  </Folder>
+</Solution>

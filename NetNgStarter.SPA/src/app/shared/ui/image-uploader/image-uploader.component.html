@@ -1,0 +1,143 @@
+<div #uploadContainer class="image-uploader-wrapper">
+  <!-- Cropper Modal -->
+  <app-image-cropper-modal
+    *ngIf="cropperOpen"
+    [isOpen]="cropperOpen"
+    [imageSource]="cropperImageSource"
+    [titleKey]="cropperTitleKey"
+    [aspectRatio]="aspectRatio"
+    (close)="closeCropper()"
+    (loadError)="onCropperLoadError()"
+    (apply)="onCropped($event)">
+  </app-image-cropper-modal>
+
+  <!-- Lightbox Zoom Modal -->
+  <app-modal
+    *ngIf="lightboxOpen"
+    [isOpen]="lightboxOpen"
+    [title]="label || ('imageUploader.viewFull' | translate)"
+    [icon]="'bi-zoom-in'"
+    size="lg"
+    [showFooter]="true"
+    (close)="closeZoom()">
+    <div modal-body class="text-center p-2 bg-dark rounded">
+      <img
+        [src]="displayUrl"
+        [alt]="label || ('imageUploader.viewFull' | translate)"
+        class="img-fluid rounded shadow-sm"
+        style="max-height: 80vh; object-fit: contain;" />
+    </div>
+    <div modal-footer>
+      <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeZoom()">
+        <i class="bi bi-x-lg me-1"></i>{{ 'common.close' | translate }}
+      </button>
+    </div>
+  </app-modal>
+
+  <!-- Header / Label with Badge -->
+  <div *ngIf="label" class="slot-header">
+    <span class="slot-title">
+      <i *ngIf="icon" class="bi {{ icon }} me-1 text-muted"></i>
+      {{ label }}
+    </span>
+    <span *ngIf="isStaged" class="status-badge status-maintenance" [class.badge-pulse]="justCropped">
+      <i class="bi bi-crop me-1"></i>{{ 'imageUploader.staged' | translate }}
+    </span>
+    <span *ngIf="isUploaded" class="status-badge status-active">
+      <i class="bi bi-check2 me-1"></i>{{ 'imageUploader.uploaded' | translate }}
+    </span>
+  </div>
+
+  <input
+    #fileInput
+    type="file"
+    [accept]="acceptedTypes.join(',')"
+    class="d-none"
+    [disabled]="disabled"
+    (change)="onFileSelected($event)" />
+
+  <!-- Frame / Slot -->
+  <div
+    class="uploader-frame"
+    [style.aspect-ratio]="aspectRatio + ' / 1'"
+    [class.has-image]="!!displayUrl"
+    [class.is-empty]="!displayUrl"
+    [class.is-drag-over]="isDragOver"
+    [class.is-just-cropped]="justCropped"
+    [class.is-disabled]="disabled"
+    [attr.tabindex]="!displayUrl && !disabled ? 0 : null"
+    (click)="!displayUrl && triggerSelect()"
+    (keydown.enter)="!displayUrl && triggerSelect()"
+    (keydown.space)="$event.preventDefault(); !displayUrl && triggerSelect()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onFileDrop($event)">
+
+    <ng-container *ngIf="displayUrl">
+      <img
+        [src]="displayUrl"
+        [alt]="label || 'Preview'"
+        class="preview-img"
+        (click)="openZoom($event)" />
+
+      <!-- Hover Overlay Actions -->
+      <div *ngIf="!disabled" class="overlay-actions">
+        <button
+          type="button"
+          class="btn-overlay-tool"
+          [title]="'imageUploader.viewFull' | translate"
+          (click)="openZoom($event)">
+          <i class="bi bi-zoom-in"></i>
+        </button>
+        <button
+          type="button"
+          class="btn-overlay-tool"
+          [title]="'imageUploader.reCrop' | translate"
+          (click)="reopenCropper($event)">
+          <i class="bi bi-crop"></i>
+        </button>
+        <button
+          type="button"
+          class="btn-overlay-tool"
+          [title]="'imageUploader.changeImage' | translate"
+          (click)="triggerSelect(); $event.stopPropagation()">
+          <i class="bi bi-upload"></i>
+        </button>
+        <button
+          type="button"
+          class="btn-overlay-tool btn-danger-tool"
+          [title]="'imageUploader.removeImage' | translate"
+          (click)="removeImage($event)">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- Empty State / Dropzone Inner -->
+    <div *ngIf="!displayUrl" class="dropzone-inner">
+      <i class="bi bi-cloud-arrow-up dropzone-icon" aria-hidden="true"></i>
+      <div class="dropzone-title">{{ 'imageUploader.dropOrClick' | translate }}</div>
+      <div class="dropzone-hint">{{ 'imageUploader.dropHint' | translate }}</div>
+    </div>
+  </div>
+
+  <!-- Bottom Action Buttons for mobile / touch accessibility -->
+  <div *ngIf="displayUrl && !disabled" class="bottom-tools">
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="openZoom($event)">
+      <i class="bi bi-zoom-in me-1"></i>{{ 'imageUploader.viewFull' | translate }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="reopenCropper($event)">
+      <i class="bi bi-crop me-1"></i>{{ 'imageUploader.reCrop' | translate }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="triggerSelect()">
+      <i class="bi bi-upload me-1"></i>{{ 'imageUploader.changeImage' | translate }}
+    </button>
+    <button type="button" class="btn btn-outline-danger btn-sm" (click)="removeImage($event)">
+      <i class="bi bi-trash me-1"></i>{{ 'imageUploader.removeImage' | translate }}
+    </button>
+  </div>
+
+  <div *ngIf="helperText" class="form-text mt-1 text-muted">
+    {{ helperText }}
+  </div>
+</div>

@@ -1,0 +1,14 @@
+// ==============================================================================
+// NetNgStarter 2.1 Account Modal Form Styles
+// Modal dialog layout provided by app-modal
+// Common form controls, grids & labels are inherited from crud-patterns.scss
+// ==============================================================================
+
+:host {
+  display: contents;
+}
+
+.form-control.bg-light {
+  background-color: var(--app-primary-surface-hover, #f6faf8) !important;
+  color: var(--app-text, #2b3f36);
+}

@@ -1,0 +1,74 @@
+<div
+  *ngIf="dialog as activeDialog"
+  class="confirmation-backdrop"
+  (wheel)="$event.preventDefault()"
+  (touchmove)="$event.preventDefault()">
+  <div
+    class="confirmation-dialog"
+    role="alertdialog"
+    aria-modal="true"
+    aria-labelledby="confirmation-dialog-title"
+    aria-describedby="confirmation-dialog-message"
+    (click)="$event.stopPropagation()">
+
+    <!-- Quick Close Button -->
+    <button
+      class="dialog-close-btn"
+      type="button"
+      [attr.aria-label]="'common.cancel' | translate"
+      (click)="resolve(false)">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+
+    <div class="dialog-body">
+      <!-- Icon Alert Ring Badge (4 Tones) -->
+      <div
+        class="dialog-icon-wrapper"
+        [class.tone-danger]="activeDialog.tone === 'danger'"
+        [class.tone-warning]="activeDialog.tone === 'warning'"
+        [class.tone-info]="activeDialog.tone === 'info'"
+        [class.tone-primary]="activeDialog.tone === 'primary'">
+        <i
+          class="bi"
+          [class.bi-exclamation-triangle-fill]="activeDialog.tone === 'danger'"
+          [class.bi-exclamation-circle-fill]="activeDialog.tone === 'warning'"
+          [class.bi-info-circle-fill]="activeDialog.tone === 'info'"
+          [class.bi-question-circle-fill]="activeDialog.tone === 'primary'"
+          aria-hidden="true">
+        </i>
+      </div>
+
+      <!-- Text content -->
+      <div class="dialog-content">
+        <h2 id="confirmation-dialog-title" class="dialog-title">
+          {{ activeDialog.titleKey | translate }}
+        </h2>
+        <p id="confirmation-dialog-message" class="dialog-message">
+          {{ activeDialog.messageKey | translate: activeDialog.messageParams }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Actions Footer -->
+    <div class="dialog-actions">
+      <button
+        #cancelButton
+        class="dialog-btn btn-cancel"
+        type="button"
+        (click)="resolve(false)">
+        {{ activeDialog.cancelLabelKey | translate }}
+      </button>
+      <button
+        #confirmButton
+        class="dialog-btn"
+        [class.btn-danger]="activeDialog.tone === 'danger'"
+        [class.btn-warning]="activeDialog.tone === 'warning'"
+        [class.btn-info]="activeDialog.tone === 'info'"
+        [class.btn-primary]="activeDialog.tone === 'primary'"
+        type="button"
+        (click)="resolve(true)">
+        {{ activeDialog.confirmLabelKey | translate }}
+      </button>
+    </div>
+  </div>
+</div>

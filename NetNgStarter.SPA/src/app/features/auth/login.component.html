@@ -1,0 +1,127 @@
+<main class="login-page">
+  <!-- Centered Login Card -->
+  <section class="login-card">
+    <!-- Centered Brand Header -->
+    <header class="login-header">
+      <div class="brand-badge" aria-hidden="true">
+        <img class="brand-logo" src="assets/images/logo_system.png" alt="NetNgStarter Logo" />
+      </div>
+      <div class="brand-meta">
+        <span class="brand-eyebrow">{{ 'auth.eyebrow' | translate }}</span>
+        <h1 class="brand-name">NetNgStarter</h1>
+        <p class="brand-sub">{{ 'auth.loginDescription' | translate }}</p>
+      </div>
+    </header>
+
+    <!-- Form -->
+    <form (ngSubmit)="submit()" #loginForm="ngForm" class="login-form" novalidate>
+      <!-- Username Field -->
+      <div class="form-group mb-3">
+        <label class="form-label" for="username">
+          <i class="bi bi-person me-1" aria-hidden="true"></i>
+          {{ 'auth.username' | translate }}
+        </label>
+        <div class="input-wrapper">
+          <input
+            id="username"
+            class="form-control"
+            type="text"
+            name="username"
+            [(ngModel)]="form.username"
+            [placeholder]="'auth.usernamePlaceholder' | translate"
+            autocomplete="username"
+            maxlength="100"
+            spellcheck="false"
+            required
+            #usernameModel="ngModel" />
+        </div>
+      </div>
+
+      <!-- Password Field with Show/Hide Toggle -->
+      <div class="form-group mb-3">
+        <label class="form-label" for="password">
+          <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>
+          {{ 'auth.password' | translate }}
+        </label>
+        <div class="input-wrapper password-wrapper">
+          <input
+            id="password"
+            class="form-control"
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="form.password"
+            [placeholder]="'auth.passwordPlaceholder' | translate"
+            autocomplete="current-password"
+            maxlength="256"
+            required
+            #passwordModel="ngModel" />
+          <button
+            type="button"
+            class="btn-toggle-password"
+            (click)="togglePasswordVisibility()"
+            [title]="(showPassword ? 'auth.hidePassword' : 'auth.showPassword') | translate"
+            [attr.aria-label]="(showPassword ? 'auth.hidePassword' : 'auth.showPassword') | translate"
+            tabindex="-1">
+            <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Remember Me -->
+      <div class="form-check mb-4">
+        <input
+          class="form-check-input"
+          type="checkbox"
+          id="rememberMe"
+          name="rememberMe"
+          [(ngModel)]="rememberMe" />
+        <label class="form-check-label" for="rememberMe">
+          {{ 'auth.rememberMe' | translate }}
+        </label>
+      </div>
+
+      <!-- Submit Button -->
+      <button
+        class="btn btn-primary btn-submit w-100"
+        type="submit"
+        [disabled]="loginForm.invalid || submitting">
+        <app-loading-spinner *ngIf="submitting" [compact]="true" [showLabel]="false" class="me-2"></app-loading-spinner>
+        <i *ngIf="!submitting" class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>
+        <span>{{ (submitting ? 'auth.signingIn' : 'auth.signIn') | translate }}</span>
+      </button>
+    </form>
+
+    <!-- Card Bottom Bar: Language Switcher & Security Badge placed together -->
+    <div class="card-footer-bar">
+      <div class="card-lang-switch" aria-label="Language selector">
+        <button
+          type="button"
+          class="lang-btn"
+          [class.active]="currentLang === 'vi'"
+          (click)="changeLang('vi')">
+          <img src="assets/images/languages/logo_vn.png" alt="VN" />
+          <span>Tiếng Việt</span>
+        </button>
+        <span class="lang-divider" aria-hidden="true">|</span>
+        <button
+          type="button"
+          class="lang-btn"
+          [class.active]="currentLang === 'en'"
+          (click)="changeLang('en')">
+          <img src="assets/images/languages/logo_en.png" alt="EN" />
+          <span>English</span>
+        </button>
+      </div>
+
+      <span class="security-chip">
+        <i class="bi bi-shield-check text-success" aria-hidden="true"></i>
+        {{ 'auth.systemSecure' | translate }}
+      </span>
+    </div>
+  </section>
+
+  <!-- Clean Footer -->
+  <footer class="login-footer">
+    <p class="copyright-text">{{ 'auth.copyright' | translate }}</p>
+  </footer>
+</main>

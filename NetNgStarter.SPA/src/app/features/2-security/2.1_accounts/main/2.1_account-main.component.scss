@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--app-border, #ccdad1);
+  border-radius: 6px;
+  background: var(--app-primary-surface, #e8f0eb);
+  color: var(--app-primary-heading, #203d36);
+  font-size: var(--font-size-caption, 0.8125rem);
+  font-weight: 650;
+  white-space: nowrap;
+}

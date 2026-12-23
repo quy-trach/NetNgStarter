@@ -1,0 +1,151 @@
+<div class="dp-host" [class.dp-open]="isOpen" [class.dp-disabled]="disabled">
+  <!-- Trigger Input Box (Single Left Icon + Monospace dd/MM/yyyy + Clear/Chevron) -->
+  <div
+    class="dp-input-group"
+    [class.is-invalid]="isInvalid"
+    [class.is-focused]="isOpen"
+    (click)="openPopup()">
+    <i class="bi {{ icon }} dp-left-icon" aria-hidden="true"></i>
+
+    <input
+      [id]="id"
+      [name]="name"
+      type="text"
+      inputmode="numeric"
+      maxlength="10"
+      autocomplete="off"
+      class="form-control dp-input"
+      [class.is-invalid]="isInvalid"
+      [placeholder]="placeholder | translate"
+      [value]="displayText"
+      [disabled]="disabled"
+      [required]="required"
+      (input)="onInputText($event)"
+      (focus)="openPopup()"
+      (blur)="onInputBlur()" />
+
+    <button
+      *ngIf="allowClear && displayText && !disabled"
+      type="button"
+      class="dp-clear-btn"
+      tabindex="-1"
+      [title]="'datePicker.clear' | translate"
+      (click)="clearDate($event)">
+      <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+    </button>
+
+    <button
+      type="button"
+      class="dp-toggle-btn"
+      tabindex="-1"
+      [disabled]="disabled"
+      (click)="togglePopup($event)">
+      <i class="bi bi-chevron-down dp-chevron" [class.rotated]="isOpen" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- Calendar Popover Card -->
+  <div *ngIf="isOpen && !disabled" class="dp-popover" (click)="$event.stopPropagation()">
+    <!-- Header Bar -->
+    <div class="dp-header">
+      <button
+        type="button"
+        class="dp-title-btn"
+        [title]="'datePicker.selectMonthYear' | translate"
+        (click)="toggleViewMode($event)">
+        <ng-container *ngIf="viewMode === 'days'">
+          <span>{{ ('datePicker.months.m' + viewMonth) | translate }} {{ viewYear }}</span>
+        </ng-container>
+        <ng-container *ngIf="viewMode === 'months'">
+          <span>{{ viewYear }}</span>
+        </ng-container>
+        <ng-container *ngIf="viewMode === 'years'">
+          <span>{{ yearRangeStart }} &ndash; {{ yearRangeStart + 11 }}</span>
+        </ng-container>
+        <i class="bi bi-caret-down-fill dp-title-caret" [class.flipped]="viewMode !== 'days'"></i>
+      </button>
+
+      <div class="dp-nav-group">
+        <button
+          type="button"
+          class="dp-nav-btn"
+          [title]="(viewMode === 'days' ? 'datePicker.prevMonth' : 'datePicker.prevYearRange') | translate"
+          (click)="prevPeriod($event)">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+        <button
+          type="button"
+          class="dp-nav-btn"
+          [title]="(viewMode === 'days' ? 'datePicker.nextMonth' : 'datePicker.nextYearRange') | translate"
+          (click)="nextPeriod($event)">
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 1: DAYS GRID (7 columns Monday -> Sunday) -->
+    <ng-container *ngIf="viewMode === 'days'">
+      <div class="dp-weekdays">
+        <span *ngFor="let wk of weekdayKeys" class="dp-weekday">
+          {{ ('datePicker.weekdays.' + wk) | translate }}
+        </span>
+      </div>
+
+      <div class="dp-days-grid">
+        <button
+          *ngFor="let cell of calendarCells"
+          type="button"
+          class="dp-day-cell"
+          [class.is-outside]="!cell.isCurrentMonth"
+          [class.is-today]="cell.isToday"
+          [class.is-selected]="cell.isSelected"
+          [class.is-disabled]="cell.isDisabled"
+          [disabled]="cell.isDisabled"
+          (click)="selectCell(cell, $event)">
+          {{ cell.day }}
+        </button>
+      </div>
+    </ng-container>
+
+    <!-- VIEW 2: MONTHS GRID (4x3) -->
+    <div *ngIf="viewMode === 'months'" class="dp-picker-grid">
+      <button
+        *ngFor="let m of monthNumbers"
+        type="button"
+        class="dp-picker-cell"
+        [class.is-selected]="m === viewMonth"
+        (click)="selectMonth(m, $event)">
+        {{ ('datePicker.monthsShort.m' + m) | translate }}
+      </button>
+    </div>
+
+    <!-- VIEW 3: YEARS GRID (4x3) -->
+    <div *ngIf="viewMode === 'years'" class="dp-picker-grid">
+      <button
+        *ngFor="let y of yearRangeList"
+        type="button"
+        class="dp-picker-cell"
+        [class.is-selected]="y === viewYear"
+        (click)="selectYear(y, $event)">
+        {{ y }}
+      </button>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="dp-footer">
+      <button
+        type="button"
+        class="dp-footer-btn dp-clear-link"
+        (click)="clearDate($event)">
+        {{ 'datePicker.clear' | translate }}
+      </button>
+      <button
+        type="button"
+        class="dp-footer-btn dp-today-link"
+        [disabled]="isTodayDisabled"
+        (click)="selectToday($event)">
+        <i class="bi bi-calendar2-check me-1"></i>{{ 'datePicker.today' | translate }}
+      </button>
+    </div>
+  </div>
+</div>

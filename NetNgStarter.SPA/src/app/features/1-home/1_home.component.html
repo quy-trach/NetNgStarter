@@ -1,0 +1,53 @@
+<div class="starter-home">
+  <section class="hero-card">
+    <div class="hero-content">
+      <span class="hero-eyebrow">{{ 'home.eyebrow' | translate }}</span>
+      <h1 class="hero-title">
+        {{ 'home.welcome' | translate:{ name: authService.displayName || authService.currentUsername } }}
+      </h1>
+      <p class="hero-subtitle">{{ 'home.subtitle' | translate }}</p>
+    </div>
+    <div class="hero-actions">
+      <button
+        *hasPermission="['ADMIN_USERS', 'VIEW']"
+        type="button"
+        class="btn btn-light btn-sm"
+        (click)="goTo('/security/accounts')">
+        <i class="bi bi-people me-1"></i>{{ 'home.actions.accounts' | translate }}
+      </button>
+      <button
+        *hasPermission="['ADMIN_FUNCTIONS', 'VIEW']"
+        type="button"
+        class="btn btn-outline-light btn-sm"
+        (click)="goTo('/security/functions')">
+        <i class="bi bi-diagram-3 me-1"></i>{{ 'home.actions.functions' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <section class="row g-3 mt-1">
+    <div class="col-12 col-md-4">
+      <article class="info-card">
+        <div class="info-icon"><i class="bi bi-shield-lock"></i></div>
+        <h2 class="info-title">{{ 'home.cards.securityTitle' | translate }}</h2>
+        <p class="info-desc">{{ 'home.cards.securityDesc' | translate }}</p>
+      </article>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <article class="info-card">
+        <div class="info-icon"><i class="bi bi-layers"></i></div>
+        <h2 class="info-title">{{ 'home.cards.uiKitTitle' | translate }}</h2>
+        <p class="info-desc">{{ 'home.cards.uiKitDesc' | translate }}</p>
+      </article>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <article class="info-card">
+        <div class="info-icon"><i class="bi bi-hdd-stack"></i></div>
+        <h2 class="info-title">{{ 'home.cards.infraTitle' | translate }}</h2>
+        <p class="info-desc">{{ 'home.cards.infraDesc' | translate }}</p>
+      </article>
+    </div>
+  </section>
+</div>

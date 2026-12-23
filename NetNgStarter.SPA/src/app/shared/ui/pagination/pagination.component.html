@@ -1,0 +1,124 @@
+<div class="pagination-container" *ngIf="totalItems > 0">
+  <!-- Cụm bên trái: Thống kê & Custom Dropdown chọn số dòng -->
+  <div class="pagination-info">
+    <span class="total-count">
+      {{ 'pagination.rows' | translate }}: <strong class="highlight-number">{{ totalItems | number }}</strong>
+    </span>
+
+    <div class="page-size-selector">
+      <span class="page-size-label">{{ 'pagination.pageSize' | translate }}</span>
+
+      <!-- Custom Dropdown Menu thay thế thẻ select thô kệch của browser -->
+      <div class="custom-dropdown" [class.open]="isDropdownOpen">
+        <button
+          class="dropdown-trigger"
+          type="button"
+          (click)="toggleDropdown()"
+          [attr.aria-expanded]="isDropdownOpen">
+          <span>{{ pageSize }}</span>
+          <i class="bi bi-chevron-down chevron-icon" [class.rotate]="isDropdownOpen"></i>
+        </button>
+
+        <ul class="dropdown-popover" *ngIf="isDropdownOpen">
+          <li *ngFor="let size of pageSizeOptions">
+            <button
+              class="dropdown-option"
+              type="button"
+              [class.selected]="size === pageSize"
+              (click)="selectPageSize(size)">
+              <span>{{ size }}</span>
+              <i *ngIf="size === pageSize" class="bi bi-check2 check-icon"></i>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <span class="item-range">
+      {{ firstItem }} – {{ lastItem }}
+    </span>
+  </div>
+
+  <!-- Cụm bên phải: Điều hướng trang dạng Pill hiện đại -->
+  <nav *ngIf="totalPages > 1" [attr.aria-label]="'pagination.navigation' | translate">
+    <ul class="pagination-list">
+      <!-- Về trang đầu -->
+      <li class="page-item">
+        <button
+          class="page-btn nav-btn"
+          type="button"
+          [disabled]="currentPage === 1"
+          [title]="'pagination.first' | translate"
+          (click)="goToPage(1)">
+          <i class="bi bi-chevron-double-left" aria-hidden="true"></i>
+        </button>
+      </li>
+
+      <!-- Trang trước -->
+      <li class="page-item">
+        <button
+          class="page-btn nav-btn"
+          type="button"
+          [disabled]="currentPage === 1"
+          [title]="'pagination.previous' | translate"
+          (click)="goToPage(currentPage - 1)">
+          <i class="bi bi-chevron-left" aria-hidden="true"></i>
+        </button>
+      </li>
+
+      <!-- Trang đầu nếu đang ở xa -->
+      <li *ngIf="pages[0] > 1" class="page-item">
+        <button class="page-btn number-btn" type="button" (click)="goToPage(1)">1</button>
+      </li>
+      <li *ngIf="pages[0] > 2" class="page-item ellipsis" aria-hidden="true">
+        <span>&hellip;</span>
+      </li>
+
+      <!-- Danh sách các số trang -->
+      <li *ngFor="let page of pages" class="page-item">
+        <button
+          class="page-btn number-btn"
+          type="button"
+          [class.active]="page === currentPage"
+          [attr.aria-current]="page === currentPage ? 'page' : null"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+      </li>
+
+      <!-- Dấu ba chấm & Trang cuối nếu đang ở xa -->
+      <li *ngIf="pages[pages.length - 1] < totalPages - 1" class="page-item ellipsis" aria-hidden="true">
+        <span>&hellip;</span>
+      </li>
+      <li *ngIf="pages[pages.length - 1] < totalPages" class="page-item">
+        <button class="page-btn number-btn" type="button" (click)="goToPage(totalPages)">
+          {{ totalPages }}
+        </button>
+      </li>
+
+      <!-- Trang kế tiếp -->
+      <li class="page-item">
+        <button
+          class="page-btn nav-btn"
+          type="button"
+          [disabled]="currentPage === totalPages"
+          [title]="'pagination.next' | translate"
+          (click)="goToPage(currentPage + 1)">
+          <i class="bi bi-chevron-right" aria-hidden="true"></i>
+        </button>
+      </li>
+
+      <!-- Đến trang cuối -->
+      <li class="page-item">
+        <button
+          class="page-btn nav-btn"
+          type="button"
+          [disabled]="currentPage === totalPages"
+          [title]="'pagination.last' | translate"
+          (click)="goToPage(totalPages)">
+          <i class="bi bi-chevron-double-right" aria-hidden="true"></i>
+        </button>
+      </li>
+    </ul>
+  </nav>
+</div>

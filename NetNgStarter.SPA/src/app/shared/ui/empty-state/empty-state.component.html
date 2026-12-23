@@ -1,0 +1,16 @@
+<div class="empty-state-wrapper">
+  <div class="empty-icon-box">
+    <i [class]="'bi ' + icon" aria-hidden="true"></i>
+  </div>
+  <h3 class="empty-title">{{ title | translate }}</h3>
+  <p *ngIf="message" class="empty-message">{{ message | translate }}</p>
+  <button
+    *ngIf="actionText"
+    class="btn btn-sm btn-outline-primary mt-2"
+    type="button"
+    (click)="onAction()">
+    <i *ngIf="actionIcon" [class]="'bi ' + actionIcon + ' me-1'" aria-hidden="true"></i>
+    {{ actionText | translate }}
+  </button>
+  <ng-content></ng-content>
+</div>

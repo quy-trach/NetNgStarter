@@ -1,0 +1,440 @@
+// ==============================================================================
+// NetNgStarter 2.1 Account Authorize Full-Page Form Styles
+// 2-Column Module Grid + Multi-Select Action Control (Forest Green Tokens)
+// ==============================================================================
+
+:host {
+  display: block;
+}
+
+.counter-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--app-border, #ccdad1);
+  border-radius: 6px;
+  background: var(--app-primary-surface, #e8f0eb);
+  color: var(--app-primary-heading, #203d36);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Angular ng-select [multiple]="true" Unified Forest Green Styling */
+.ng-select-multiple {
+  position: relative;
+  width: 100%;
+  user-select: none;
+
+  &.open .ng-select-container {
+    border-color: var(--app-primary-focus, #3b715c);
+    box-shadow: 0 0 0 3px rgba(59, 113, 92, 0.15);
+  }
+}
+
+.ng-select-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--app-border, #cedbd3);
+  background: #ffffff;
+  cursor: text;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--app-primary-focus, #3b715c);
+  }
+}
+
+.ng-value-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+
+  .ng-placeholder {
+    color: #8a9891;
+    font-size: 0.875rem;
+    padding: 2px 4px;
+  }
+
+  .ng-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 10px;
+    border-radius: 5px;
+    background: var(--app-primary-surface, #ecf5f0);
+    border: 1px solid var(--app-border, #c8dad0);
+    color: var(--app-primary-heading, #183e37);
+    font-size: 0.825rem;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .ng-value-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 3px;
+    padding: 0 2px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--app-primary-heading, #183e37);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(24, 62, 55, 0.14);
+    }
+  }
+
+  .ng-input {
+    flex: 1 1 120px;
+    min-width: 80px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--app-text, #2b3f36);
+    font-size: 0.875rem;
+    padding: 2px 4px;
+  }
+}
+
+.ng-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+
+  .ng-clear-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: #7d9187;
+    font-size: 0.75rem;
+    cursor: pointer;
+
+    &:hover {
+      background: #edf5f1;
+      color: #183e37;
+    }
+  }
+
+  .ng-arrow-wrapper {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: #657970;
+    font-size: 0.8rem;
+    cursor: pointer;
+
+    i {
+      transition: transform 0.2s ease;
+
+      &.rotate {
+        transform: rotate(180deg);
+      }
+    }
+  }
+}
+
+.ng-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 1050;
+  border-radius: 7px;
+  border: 1px solid rgba(24, 62, 55, 0.15);
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(24, 62, 55, 0.14);
+  overflow: hidden;
+}
+
+.ng-dropdown-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #f6faf8;
+  border-bottom: 1px solid #e2ebe6;
+
+  .ng-quick-btn {
+    border: none;
+    background: transparent;
+    color: var(--app-primary, #183e37);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: #e3efe9;
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.ng-options-list {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.ng-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 5px;
+  border: 1px solid #d4e0d9;
+  background: #ffffff;
+  color: #31453c;
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+
+  &:hover {
+    background: #f3f8f5;
+    border-color: var(--app-primary-focus, #3b715c);
+    color: var(--app-primary-heading, #183e37);
+  }
+
+  &.selected {
+    background: var(--app-primary-surface, #ecf5f0);
+    border-color: #a9c7b8;
+    color: var(--app-primary-heading, #183e37);
+    font-weight: 600;
+
+    &:hover {
+      background: #e1efe7;
+      border-color: var(--app-primary-focus, #3b715c);
+    }
+  }
+
+  .ng-option-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 2px;
+    padding: 0 2px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--app-primary-heading, #183e37);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(24, 62, 55, 0.15);
+    }
+  }
+
+  .ng-option-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 2px;
+    color: #7d9187;
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+}
+
+.ng-option-empty {
+  width: 100%;
+  padding: 12px;
+  text-align: center;
+  color: #71817b;
+  font-size: 0.85rem;
+}
+
+/* Section 2: Modules Toolbar & 2-Column Module Cards Grid */
+.modules-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  .section-heading {
+    color: #274035;
+    font-size: 0.925rem;
+    font-weight: 650;
+  }
+}
+
+.modules-grid {
+  align-items: stretch;
+}
+
+.module-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e1e9e4;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &.module-card-active {
+    border-color: #c8dad0;
+  }
+}
+
+.module-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f8faf9;
+  border-bottom: 1px solid #edf2ef;
+
+  .module-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .module-icon-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: #e8f0eb;
+    color: #203d36;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .module-name {
+    color: #203d36;
+    font-weight: 700;
+    font-size: 0.925rem;
+  }
+
+  .module-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 8px;
+    border-radius: 12px;
+    background: #eef4f1;
+    border: 1px solid #d5e2db;
+    color: #315c49;
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+}
+
+.select-all-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.825rem;
+  color: #5a6e65;
+  user-select: none;
+
+  .select-all-label {
+    cursor: pointer;
+    margin: 0;
+    font-weight: 500;
+
+    &:hover {
+      color: #183e37;
+    }
+  }
+
+  .form-check-input {
+    cursor: pointer;
+  }
+}
+
+.module-card-body {
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.tree-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  transition: background-color 0.12s ease;
+
+  &:hover {
+    background-color: #f4f8f6;
+  }
+
+  &.feature-selected {
+    .feature-name {
+      color: #183e37;
+      font-weight: 550;
+    }
+  }
+
+  .form-check-input {
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .feature-label {
+    cursor: pointer;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 0.875rem;
+    color: #2c3e35;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .feature-code {
+    font-size: 0.75rem;
+    color: #6d8078;
+    font-family: var(--font-family-monospace, monospace);
+  }
+}

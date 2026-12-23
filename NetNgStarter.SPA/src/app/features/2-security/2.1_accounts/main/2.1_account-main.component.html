@@ -1,0 +1,215 @@
+<!-- Page Header -->
+<app-page-header
+  [eyebrow]="'security.title'"
+  [title]="'security.accounts.title'">
+  <button
+    *hasPermission="['ADMIN_USERS', 'VIEW']"
+    class="btn btn-outline-secondary btn-sm"
+    type="button"
+    (click)="loadAccounts()"
+    [disabled]="loading">
+    <i class="bi bi-arrow-clockwise me-1" [class.spin]="loading"></i>
+    {{ 'common.retry' | translate }}
+  </button>
+  <a *hasPermission="['ADMIN_USERS', 'CREATE']" class="btn btn-primary btn-sm" routerLink="/security/accounts/new">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+    {{ 'security.accounts.addAccount' | translate }}
+  </a>
+</app-page-header>
+
+<ng-container *hasPermission="['ADMIN_USERS', 'VIEW']; else noViewPermission">
+<!-- Search & Filter Card -->
+<section class="filter-card">
+  <div class="filter-row">
+    <div class="filter-item filter-item-search">
+      <label for="accountSearch">{{ 'common.keyword' | translate }}</label>
+      <div class="input-icon-group">
+        <i class="bi bi-search input-icon" aria-hidden="true"></i>
+        <input
+          id="accountSearch"
+          class="form-control"
+          type="text"
+          [(ngModel)]="searchKeyword"
+          (keyup.enter)="applySearch()"
+          [placeholder]="'security.accounts.searchPlaceholder' | translate" />
+      </div>
+    </div>
+
+    <div class="filter-item filter-item-select">
+      <label for="accountStatus">{{ 'common.status' | translate }}</label>
+      <app-custom-select
+        id="accountStatus"
+        [options]="statusOptions"
+        [(ngModel)]="statusFilter"
+        (valueChange)="applySearch()">
+      </app-custom-select>
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="button" (click)="applySearch()">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        {{ 'common.search' | translate }}
+      </button>
+      <button class="btn btn-outline-secondary" type="button" (click)="resetFilter()">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        {{ 'common.reset' | translate }}
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Data Table Card -->
+<section class="data-card">
+  <div class="card-toolbar">
+    <span class="toolbar-title">
+      {{ 'security.accounts.title' | translate }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table crud-table table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col" class="col-index">{{ 'common.index' | translate }}</th>
+          <th scope="col">{{ 'security.accounts.account' | translate }}</th>
+          <th scope="col">{{ 'security.accounts.displayName' | translate }}</th>
+          <th scope="col">{{ 'security.accounts.roles' | translate }}</th>
+          <th scope="col" class="col-status">{{ 'common.status' | translate }}</th>
+          <th scope="col" class="col-actions">{{ 'common.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="loading && !hasLoaded">
+          <td colspan="6" class="py-4"><app-loading-spinner></app-loading-spinner></td>
+        </tr>
+
+        <!-- Error State -->
+        <tr *ngIf="!loading && errorMessage">
+          <td colspan="6" class="p-0">
+            <div class="table-error-state p-4 text-center">
+              <div class="text-danger mb-2">
+                <i class="bi bi-exclamation-triangle-fill fs-3" aria-hidden="true"></i>
+              </div>
+              <h5 class="fw-semibold text-dark mb-1">{{ 'common.errors.loadFailed' | translate }}</h5>
+              <p class="text-muted small mb-3">{{ errorMessage | translate }}</p>
+              <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadAccounts()">
+                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+                {{ 'common.retry' | translate }}
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <ng-container *ngIf="(!loading || hasLoaded) && !errorMessage && pagedAccounts.length > 0">
+          <tr *ngFor="let account of pagedAccounts; trackBy: trackByAccountId; let i = index">
+            <td class="col-index">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+            <td class="fw-semibold text-dark">{{ account.username }}</td>
+            <td>{{ account.displayName }}</td>
+            <td>
+              <span *ngFor="let role of account.roles; trackBy: trackByRoleName" class="role-badge me-1">
+                {{ role }}
+              </span>
+              <span *ngIf="account.roles.length === 0" class="text-muted">–</span>
+            </td>
+            <td class="col-status">
+              <span
+                class="status-badge"
+                [ngClass]="account.isActive ? 'status-active' : 'status-inactive'">
+                {{ (account.isActive ? 'common.active' : 'common.inactive') | translate }}
+              </span>
+            </td>
+            <td class="col-actions">
+              <div class="btn-action-group">
+                <button
+                  type="button"
+                  class="btn-action btn-view"
+                  [title]="'security.accounts.viewAccount' | translate"
+                  [attr.aria-label]="'security.accounts.viewAccount' | translate"
+                  (click)="openView(account.appUserId)">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+                <button
+                  *hasPermission="['ADMIN_USERS', 'UPDATE']"
+                  type="button"
+                  class="btn-action btn-edit"
+                  [title]="'security.accounts.editAccount' | translate"
+                  [attr.aria-label]="'security.accounts.editAccount' | translate"
+                  (click)="openEdit(account.appUserId)">
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                </button>
+                  <button
+                    *hasPermission="['ADMIN_USERS', 'UPDATE']"
+                    type="button"
+                    class="btn-action btn-key"
+                    [title]="'security.accounts.authorize' | translate"
+                    [attr.aria-label]="'security.accounts.authorize' | translate"
+                    (click)="openAuthorize(account.appUserId)">
+                    <i class="bi bi-key" aria-hidden="true"></i>
+                  </button>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- Empty State: Filtered with 0 results -->
+        <tr *ngIf="(!loading || hasLoaded) && !errorMessage && pagedAccounts.length === 0 && isFiltered">
+          <td colspan="6" class="p-0">
+            <app-empty-state
+              [icon]="'bi-search'"
+              [title]="'common.noMatchesFoundTitle'"
+              [message]="'common.noMatchesFoundMessage'"
+              [actionText]="'common.reset'"
+              [actionIcon]="'bi-arrow-counterclockwise'"
+              (actionClick)="resetFilter()">
+            </app-empty-state>
+          </td>
+        </tr>
+
+        <!-- Empty State: Entire Table has no accounts -->
+        <tr *ngIf="(!loading || hasLoaded) && !errorMessage && pagedAccounts.length === 0 && !isFiltered">
+          <td colspan="6" class="p-0">
+            <app-empty-state
+              [icon]="'bi-person-badge'"
+              [title]="'common.noData'"
+              [message]="'security.accounts.empty'"
+              [actionText]="'security.accounts.addAccount'"
+              [actionIcon]="'bi-plus-lg'"
+              (actionClick)="navigateCreate()">
+            </app-empty-state>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="totalItems > 0" class="data-card-footer">
+    <app-pagination
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [totalItems]="totalItems"
+      (pageChange)="changePage($event)"
+      (pageSizeChange)="changePageSize($event)">
+    </app-pagination>
+  </div>
+</section>
+</ng-container>
+
+<ng-template #noViewPermission>
+  <section class="data-card">
+    <app-empty-state
+      [icon]="'bi-eye-slash'"
+      [title]="'security.permissions.noViewPermissionTitle'"
+      [message]="'security.permissions.noViewPermissionMessage'">
+    </app-empty-state>
+  </section>
+</ng-template>
+
+<!-- Single Consolidated Modal (View & Edit) -->
+<app-account-modal
+  [isOpen]="isModalOpen"
+  [accountId]="selectedAccountId"
+  [mode]="modalMode"
+  (modeChange)="modalMode = $event"
+  (close)="isModalOpen = false"
+  (saved)="onAccountSaved()">
+</app-account-modal>

@@ -1,0 +1,132 @@
+<!-- Embedded Mode: Renders directly inside the active parent modal (zero stacked backdrop blur) -->
+<ng-container *ngIf="embedded">
+  <ng-container *ngTemplateOutlet="cropperBodyTpl"></ng-container>
+</ng-container>
+
+<!-- Standalone Mode: Wraps in its own app-modal -->
+<app-modal
+  *ngIf="!embedded"
+  [isOpen]="isOpen"
+  [size]="'md'"
+  [icon]="'bi-crop'"
+  [tone]="'primary'"
+  [titleKey]="titleKey"
+  [subtitle]="'imageCropper.subtitle' | translate"
+  [showFooter]="true"
+  (close)="onCancel()">
+
+  <div modal-body class="p-0">
+    <ng-container *ngTemplateOutlet="cropperBodyTpl"></ng-container>
+  </div>
+
+  <div modal-footer class="d-flex align-items-center justify-content-end gap-2">
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      (click)="onCancel()"
+      [disabled]="processing">
+      <i class="bi bi-x-lg me-1"></i>
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary btn-sm"
+      (click)="onApply()"
+      [disabled]="processing">
+      <app-loading-spinner *ngIf="processing" [compact]="true" [showLabel]="false" class="me-1"></app-loading-spinner>
+      <i *ngIf="!processing" class="bi bi-check-lg me-1" aria-hidden="true"></i>
+      {{ (processing ? 'imageCropper.uploading' : 'imageCropper.apply') | translate }}
+    </button>
+  </div>
+</app-modal>
+
+<!-- Shared Cropper Viewport & Toolbar Template -->
+<ng-template #cropperBodyTpl>
+  <div class="cropper-panel" [class.is-embedded]="embedded">
+    <!-- Viewport Container with Outside-Angular Pointer Tracking -->
+    <div
+      #viewportContainer
+      class="cropper-viewport-container"
+      [title]="'imageCropper.doubleClickHint' | translate">
+      <!-- Card Crop Frame Overlay (Standard ID Card ratio 1.586) -->
+      <div class="card-crop-frame">
+        <canvas
+          #canvasElement
+          class="cropper-canvas"
+          [width]="cropWidth"
+          [height]="cropHeight">
+        </canvas>
+
+        <!-- Card Corner Guides -->
+        <div class="corner-guide top-left" aria-hidden="true"></div>
+        <div class="corner-guide top-right" aria-hidden="true"></div>
+        <div class="corner-guide bottom-left" aria-hidden="true"></div>
+        <div class="corner-guide bottom-right" aria-hidden="true"></div>
+        <div class="guide-badge">{{ 'imageCropper.cropGuide' | translate }}</div>
+      </div>
+    </div>
+
+    <!-- Toolbar Controls -->
+    <div class="cropper-toolbar p-3 bg-light border-top">
+      <!-- Row 1: Zoom Slider (Handled Outside Angular Zone for 120 FPS) -->
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm btn-icon"
+          [attr.aria-label]="'imageCropper.zoomOut' | translate"
+          (click)="zoomOut()">
+          <i class="bi bi-zoom-out"></i>
+        </button>
+        <input
+          #zoomInput
+          type="range"
+          class="form-range flex-grow-1"
+          min="0.5"
+          max="3.0"
+          step="0.01"
+          value="1" />
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm btn-icon"
+          [attr.aria-label]="'imageCropper.zoomIn' | translate"
+          (click)="zoomIn()">
+          <i class="bi bi-zoom-in"></i>
+        </button>
+        <span #zoomDisplay class="small font-monospace text-dark fw-semibold zoom-percent-badge">
+          100%
+        </span>
+      </div>
+
+      <!-- Row 2: Rotation & Fit-to-Frame Tools -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            (click)="rotateLeft()"
+            [title]="'imageCropper.rotateLeft' | translate">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>
+            {{ 'imageCropper.rotateLeft' | translate }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            (click)="rotateRight()"
+            [title]="'imageCropper.rotateRight' | translate">
+            <i class="bi bi-arrow-clockwise me-1"></i>
+            {{ 'imageCropper.rotateRight' | translate }}
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-outline-secondary btn-sm"
+          (click)="fitToFrame()"
+          [title]="'imageCropper.reset' | translate">
+          <i class="bi bi-aspect-ratio me-1"></i>
+          {{ 'imageCropper.reset' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>

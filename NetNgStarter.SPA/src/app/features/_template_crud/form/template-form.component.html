@@ -1,0 +1,135 @@
+<app-page-header
+  [eyebrow]="'Nhóm chức năng'"
+  [title]="pageTitle"
+  [subtitle]="'Điền đầy đủ các thông tin bắt buộc được đánh dấu sao (*).'">
+  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancel()">
+    <i class="bi bi-arrow-left me-1"></i>
+    {{ 'common.back' | translate }}
+  </button>
+  <button
+    *ngIf="mode === 'view' && id"
+    class="btn btn-primary btn-sm ms-2"
+    type="button"
+    (click)="switchToEdit()">
+    <i class="bi bi-pencil me-1"></i>
+    {{ 'common.edit' | translate }}
+  </button>
+</app-page-header>
+
+<div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center justify-content-between mb-3" role="alert">
+  <div>
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage | translate }}
+  </div>
+</div>
+
+<section class="form-card">
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+  <form *ngIf="!loading" (ngSubmit)="save()" novalidate>
+    <fieldset [disabled]="saving || isReadOnly">
+      <div class="form-grid-2">
+        <!-- Mã định danh -->
+        <div class="form-group">
+          <label class="form-label" for="recordCode">
+            Mã định danh
+            <span class="required-mark">*</span>
+          </label>
+          <div class="input-icon-group">
+            <i class="bi bi-code-square input-icon" aria-hidden="true"></i>
+            <input
+              id="recordCode"
+              class="form-control font-monospace"
+              [class.is-invalid]="submitted && !form.code.trim()"
+              name="code"
+              type="text"
+              maxlength="50"
+              [(ngModel)]="form.code"
+              [readonly]="mode !== 'create'"
+              placeholder="Ví dụ: REC_001"
+              required />
+          </div>
+          <div *ngIf="submitted && !form.code.trim()" class="invalid-feedback">
+            Mã định danh là bắt buộc.
+          </div>
+        </div>
+
+        <!-- Tên hiển thị -->
+        <div class="form-group">
+          <label class="form-label" for="recordName">
+            Tên hiển thị
+            <span class="required-mark">*</span>
+          </label>
+          <div class="input-icon-group">
+            <i class="bi bi-card-text input-icon" aria-hidden="true"></i>
+            <input
+              id="recordName"
+              class="form-control"
+              [class.is-invalid]="submitted && !form.name.trim()"
+              name="name"
+              type="text"
+              maxlength="150"
+              [(ngModel)]="form.name"
+              placeholder="Nhập tên..."
+              required />
+          </div>
+          <div *ngIf="submitted && !form.name.trim()" class="invalid-feedback">
+            {{ 'security.accounts.validation.displayNameRequired' | translate }}
+          </div>
+        </div>
+
+        <!-- Phân loại -->
+        <div class="form-group">
+          <label class="form-label" for="recordCategory">{{ 'common.category' | translate }}</label>
+          <app-custom-select
+            [options]="categoryOptions"
+            [(ngModel)]="form.category"
+            [disabled]="mode === 'view'"
+            name="category">
+          </app-custom-select>
+        </div>
+
+        <!-- Trạng thái hoạt động -->
+        <div class="form-group d-flex align-items-center pt-4">
+          <div class="form-check form-switch m-0">
+            <input
+              id="recordActive"
+              class="form-check-input"
+              name="isActive"
+              type="checkbox"
+              [(ngModel)]="form.isActive" />
+            <label class="form-check-label ms-2 fw-medium user-select-none" for="recordActive">
+              {{ 'common.active' | translate }}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mô tả chi tiết -->
+      <div class="form-group mt-3">
+        <label class="form-label" for="recordDesc">{{ 'common.description' | translate }}</label>
+        <textarea
+          id="recordDesc"
+          class="form-control"
+          name="description"
+          rows="3"
+          maxlength="500"
+          [(ngModel)]="form.description"
+          placeholder="Ghi chú thêm thông tin..."></textarea>
+      </div>
+    </fieldset>
+
+    <!-- Actions: Chỉ hiển thị ở chế độ Create và Edit (Chế độ View dùng nút Sửa/Quay lại trên Header) -->
+    <div *ngIf="!isReadOnly" class="form-actions">
+      <button class="btn btn-outline-secondary" type="button" (click)="cancel()">
+        <i class="bi bi-x-lg me-1"></i>
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button class="btn btn-primary" type="submit" [disabled]="saving">
+        <app-loading-spinner *ngIf="saving" [compact]="true" [showLabel]="false" class="me-2"></app-loading-spinner>
+        <i *ngIf="!saving" class="bi bi-check-lg me-1" aria-hidden="true"></i>
+        {{ (mode === 'create' ? 'common.save' : 'common.update') | translate }}
+      </button>
+    </div>
+  </form>
+</section>

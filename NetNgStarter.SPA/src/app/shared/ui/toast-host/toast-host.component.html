@@ -1,0 +1,44 @@
+<aside class="toast-viewport" aria-label="Notifications" aria-live="polite">
+  <article
+    *ngFor="let notification of notifications; trackBy: trackById"
+    class="toast-card toast-{{ notification.type }}"
+    [class.toast-exiting]="exitingIds.has(notification.id)"
+    [attr.role]="notification.type === 'error' ? 'alert' : 'status'"
+    (mouseenter)="pauseTimer(notification.id)"
+    (mouseleave)="resumeTimer(notification.id)"
+    (click)="dismiss(notification.id)"
+    tabindex="0">
+
+    <!-- Icon Optical Alignment -->
+    <div class="toast-leading">
+      <i
+        class="bi"
+        [class.bi-check2-circle]="notification.type === 'success'"
+        [class.bi-exclamation-octagon]="notification.type === 'error'"
+        [class.bi-exclamation-triangle]="notification.type === 'warning'"
+        [class.bi-info-circle]="notification.type === 'info'"
+        aria-hidden="true">
+      </i>
+    </div>
+
+    <!-- Nội dung Typography phân cấp rõ rệt -->
+    <div class="toast-body">
+      <h6 class="toast-title">{{ notification.title }}</h6>
+      <p class="toast-desc">{{ notification.message }}</p>
+    </div>
+
+    <!-- Nút đóng nhanh -->
+    <button
+      type="button"
+      class="toast-close-btn"
+      aria-label="Close notification"
+      (click)="$event.stopPropagation(); dismiss(notification.id)">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+
+    <!-- Thanh tiến độ -->
+    <div class="toast-progress-track" aria-hidden="true">
+      <div class="toast-progress-fill"></div>
+    </div>
+  </article>
+</aside>

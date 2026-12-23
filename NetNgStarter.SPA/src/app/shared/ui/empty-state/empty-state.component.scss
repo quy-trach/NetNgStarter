@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.empty-state-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.empty-icon-box {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background-color: #edf3ef;
+  color: #638676;
+  font-size: 1.6rem;
+}
+
+.empty-title {
+  margin: 0 0 6px;
+  color: #374a41;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.empty-message {
+  margin: 0;
+  max-width: 360px;
+  color: #7d8f86;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}

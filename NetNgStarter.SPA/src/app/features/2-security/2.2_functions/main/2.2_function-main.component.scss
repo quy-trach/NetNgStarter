@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+.function-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid #cbd9e5;
+  border-radius: 6px;
+  background: #eaf1f7;
+  color: #365a78;
+  font-size: var(--font-size-caption, 0.8125rem);
+  font-weight: 650;
+  white-space: nowrap;
+}

@@ -1,0 +1,108 @@
+# 🚀 NetNgStarter
+
+<p align="center">
+  <strong>Production-Ready .NET 10 + Angular 19 Enterprise Starter Kit (Clean Architecture, JWT Auth, Dynamic 6-Action RBAC & Shared UI Kit)</strong>
+</p>
+
+<p align="center">
+  <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10" /></a>
+  <a href="https://fast-endpoints.com/"><img src="https://img.shields.io/badge/FastEndpoints-REPR%20Pattern-00A98F?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastEndpoints" /></a>
+  <a href="https://angular.dev/"><img src="https://img.shields.io/badge/Angular-19.0-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular 19" /></a>
+  <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="https://getbootstrap.com/"><img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap 5" /></a>
+  <a href="https://www.microsoft.com/sql-server"><img src="https://img.shields.io/badge/SQL%20Server-EF%20Core%2010-CC292B?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" /></a>
+</p>
+
+---
+
+## 📖 Overview
+
+**NetNgStarter** is a clean, reusable full-stack starter template extracted for launching new enterprise web applications in minutes instead of weeks. It ships with the complete core foundation every business application requires—without any domain-specific bloat:
+
+- **JWT Bearer Authentication** with PBKDF2 password hashing, login rate limiting, active-user checks, and graceful `401` session expiration handling.
+- **Dynamic Database-Driven RBAC (`2-Security`)**:
+  - **2.1 Account Management**: User CRUD, password reset, multi-role assignment, granular **6-action permission matrix** (`VIEW`, `CREATE`, `UPDATE`, `DELETE`, `EXPORT_EXCEL`, `EXPORT_PDF`), self-lockout safeguards, and last-admin protection.
+  - **2.2 Function Catalog**: Hierarchical bilingual (`NameVi` / `NameEn`) module & feature catalog that dynamically renders the Angular sidebar navigation.
+- **EF Core Code-First Migration & Auto-Seeder**: Point to any empty SQL Server database and run the API—it automatically migrates the **5 core tables** (`AppUsers`, `Roles`, `UserRoles`, `Functions`, `UserFunctionPermissions`) and seeds default roles, navigation items, and the initial `admin` account.
+- **Shared Platform Utilities**:
+  - **Excel & PDF Export Engine** (`Aspose.Cells` Smart Markers + Background Warm-up + RAM Template Cache + `SemaphoreSlim` concurrency guard).
+  - **Auto-WebP Media Upload** (`IStorageService` / `LocalStorageService` with file-signature validation, EXIF rotation, resize `≤ 1600px`, WebP compression via `SkiaSharp`).
+  - **Hardened Infrastructure**: Serilog daily rolling logs (`Logs/`), `GlobalExceptionMiddleware`, live SQL `GET /health`, SQL `EnableRetryOnFailure`, `IMemoryCache` security caching with instant invalidation, Brotli/Gzip response compression, configurable CORS, and Swagger/Scalar docs.
+- **Shared Angular 19 UI Kit & Bilingual i18n**:
+  - Preloaded VI/EN `@ngx-translate` via `provideAppInitializer` (zero raw-key flicker).
+  - Reusable UI components: `<app-modal>`, `<app-custom-select>`, `<app-date-picker>`, `<app-currency-input>`, `<app-image-uploader>` (with Canvas Cropper & Lightbox), `<app-pagination>`, `<app-empty-state>`, `<app-loading-spinner>`, `<app-page-header>`, `ToastNotificationService`, `ConfirmationService`, `crud-patterns.scss`, and `_template_crud/`.
+  - Neutral `--app-*` CSS design tokens in `src/styles.scss` so rebranding a new project takes seconds.
+
+---
+
+## 📁 Solution Structure
+
+```text
+NetNgStarter/
+├── NetNgStarter.slnx
+├── .config/dotnet-tools.json              # Local dotnet-ef CLI manifest
+├── NetNgStarter.API/
+│   ├── NetNgStarter.Domain/               # 5 Core Entities (AppUser, Role, UserRole, Function, UserFunctionPermission)
+│   ├── NetNgStarter.Application/          # CQRS Commands/Queries, Auth, 2-Security, ExcelUtility, AsposeUtility
+│   ├── NetNgStarter.Infrastructure/       # NetNgStarterDbContext, EF Migrations, DatabaseSeeder, SecurityCache, LocalStorage
+│   └── NetNgStarter.Api/                  # FastEndpoints, Serilog, HealthCheck, GlobalExceptionMiddleware, JWT, Swagger
+│
+├── NetNgStarter.SPA/
+│   ├── src/environments/                  # environment.ts (dev) & environment.prod.ts (prod fileReplacements)
+│   ├── src/app/core/                      # Auth, Guards, Interceptors, CacheService, CommonService, MediaService, 2-Security
+│   ├── src/app/features/
+│   │   ├── auth/                          # Login page with bilingual toggle
+│   │   ├── 1-home/                        # Minimalist starter Home workspace
+│   │   ├── 2-security/                    # 2.1 Accounts (+ Authorize Form) & 2.2 Functions
+│   │   └── _template_crud/                # Reference CRUD module template
+│   ├── src/app/shared/                    # 11 Reusable UI Components, *hasPermission, crud-patterns.scss
+│   └── src/assets/i18n/                   # Synchronized VI/EN dictionaries (vi.json, en.json)
+│
+├── GEMINI.md                              # Architecture & UI/Git Development Standards
+└── README.md
+```
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+- [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- [Node.js](https://nodejs.org/) (v20.x or v22.x LTS)
+- [Microsoft SQL Server](https://www.microsoft.com/sql-server)
+
+### 1. Run Backend (`NetNgStarter.API`)
+1. Copy `NetNgStarter.API/NetNgStarter.Api/appsettings.example.json` to `appsettings.json` (gitignored) and update your SQL Server connection string (`Database=NetNgStarterDb`).
+2. Start the API (automatically creates & migrates `NetNgStarterDb` and seeds the default admin on first run):
+   ```powershell
+   dotnet run --project .\NetNgStarter.API\NetNgStarter.Api --launch-profile http
+   ```
+   - **Swagger UI**: `http://localhost:5161/swagger`
+   - **Scalar Docs**: `http://localhost:5161/scalar`
+   - **Health Check**: `http://localhost:5161/health`
+
+### 2. Run Frontend (`NetNgStarter.SPA`)
+```powershell
+cd NetNgStarter.SPA
+npm install
+npm start
+```
+Open `http://localhost:4200/` and sign in with the seeded default administrator account:
+- **Username**: `admin`
+- **Password**: `Admin@123` *(change immediately in production)*
+
+---
+
+## 🧩 Adding Your First Business Module
+
+1. **Add Entities & DbSet**: Add your domain entities in `NetNgStarter.Domain/<Module>/` and register `DbSet<T>` in `NetNgStarterDbContext.cs`.
+2. **Generate EF Core Migration**:
+   ```powershell
+   dotnet tool restore
+   cd NetNgStarter.API
+   dotnet tool run dotnet-ef migrations add AddYourModule --project NetNgStarter.Infrastructure --startup-project NetNgStarter.Api --output-dir Data\Migrations
+   ```
+3. **Add CQRS + FastEndpoints**: Follow the `2-Security` pattern using `mediator.HasPermissionAsync(actorUserId, "YOUR_FUNCTION_CODE", PermissionAction.View, ct)`.
+4. **Register Menu & Permissions**: Add your new module/feature in **2.2 Function Catalog** (`/security/functions`) and grant permissions in **2.1 Account Management** (`/security/accounts`).
+5. **Scaffold Angular Module**: Copy `src/app/features/_template_crud/` and reuse components from `src/app/shared/ui/`.
+6. **Rebrand Theme**: Edit `--app-primary` and brand tokens at the top of `NetNgStarter.SPA/src/styles.scss`.

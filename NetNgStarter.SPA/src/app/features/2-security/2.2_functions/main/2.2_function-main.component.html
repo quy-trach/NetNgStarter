@@ -1,0 +1,230 @@
+<app-page-header
+  [eyebrow]="'security.title'"
+  [title]="'security.functions.title'">
+  <button
+    *hasPermission="['ADMIN_FUNCTIONS', 'VIEW']"
+    class="btn btn-outline-secondary btn-sm"
+    type="button"
+    (click)="loadFunctions()"
+    [disabled]="loading">
+    <i class="bi bi-arrow-clockwise me-1" [class.spin]="loading"></i>
+    {{ 'common.retry' | translate }}
+  </button>
+  <a *hasPermission="['ADMIN_FUNCTIONS', 'CREATE']" class="btn btn-primary btn-sm" routerLink="/security/functions/new">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
+    {{ 'security.functions.addFunction' | translate }}
+  </a>
+</app-page-header>
+
+<ng-container *hasPermission="['ADMIN_FUNCTIONS', 'VIEW']; else noViewPermission">
+<div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center justify-content-between mb-3" role="alert">
+  <div>
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage | translate }}
+  </div>
+  <button class="btn btn-sm btn-outline-danger" type="button" (click)="loadFunctions()">
+    {{ 'common.retry' | translate }}
+  </button>
+</div>
+
+<!-- Search & Filter Card -->
+<section class="filter-card">
+  <div class="filter-row">
+    <div class="filter-item filter-item-search">
+      <label for="functionSearch">{{ 'common.keyword' | translate }}</label>
+      <div class="input-icon-group">
+        <i class="bi bi-search input-icon" aria-hidden="true"></i>
+        <input
+          id="functionSearch"
+          class="form-control"
+          type="text"
+          [(ngModel)]="searchKeyword"
+          (keyup.enter)="applySearch()"
+          [placeholder]="'common.keyword' | translate" />
+      </div>
+    </div>
+
+    <div class="filter-item filter-item-select">
+      <label for="typeFilter">{{ 'security.functions.functionType' | translate }}</label>
+      <app-custom-select id="typeFilter" [options]="typeOptions" [(ngModel)]="typeFilter" (valueChange)="applySearch()"></app-custom-select>
+    </div>
+
+    <div class="filter-item filter-item-select">
+      <label for="statusFilter">{{ 'common.status' | translate }}</label>
+      <app-custom-select id="statusFilter" [options]="statusOptions" [(ngModel)]="statusFilter" (valueChange)="applySearch()"></app-custom-select>
+    </div>
+
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="button" (click)="applySearch()">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        {{ 'common.search' | translate }}
+      </button>
+      <button class="btn btn-outline-secondary" type="button" (click)="resetFilter()">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        {{ 'common.reset' | translate }}
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Data Table Card -->
+<section class="data-card">
+  <div class="card-toolbar">
+    <span class="toolbar-title">
+      {{ 'security.functions.title' | translate }}
+    </span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table crud-table table-hover align-middle">
+      <thead>
+        <tr>
+          <th scope="col" class="col-index">{{ 'common.index' | translate }}</th>
+          <th scope="col">{{ 'security.functions.functionCode' | translate }}</th>
+          <th scope="col">{{ 'security.functions.nameVi' | translate }}</th>
+          <th scope="col">{{ 'security.functions.nameEn' | translate }}</th>
+          <th scope="col">{{ 'security.functions.parent' | translate }}</th>
+          <th scope="col">{{ 'security.functions.route' | translate }}</th>
+          <th scope="col" class="col-center">{{ 'security.functions.functionType' | translate }}</th>
+          <th scope="col" class="col-status">{{ 'common.status' | translate }}</th>
+          <th scope="col" class="col-actions">{{ 'common.actions' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngIf="loading && !hasLoaded">
+          <td colspan="9" class="py-4"><app-loading-spinner></app-loading-spinner></td>
+        </tr>
+
+        <!-- Error State -->
+        <tr *ngIf="!loading && errorMessage">
+          <td colspan="9" class="p-0">
+            <div class="table-error-state p-4 text-center">
+              <div class="text-danger mb-2">
+                <i class="bi bi-exclamation-triangle-fill fs-3" aria-hidden="true"></i>
+              </div>
+              <h5 class="fw-semibold text-dark mb-1">{{ 'common.errors.loadFailed' | translate }}</h5>
+              <p class="text-muted small mb-3">{{ errorMessage | translate }}</p>
+              <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadFunctions()">
+                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+                {{ 'common.retry' | translate }}
+              </button>
+            </div>
+          </td>
+        </tr>
+
+        <ng-container *ngIf="(!loading || hasLoaded) && !errorMessage && pagedFunctions.length > 0">
+          <tr *ngFor="let item of pagedFunctions; trackBy: trackByFunctionId; let i = index">
+            <td class="col-index">{{ (currentPage - 1) * pageSize + i + 1 }}</td>
+            <td class="fw-semibold text-dark">{{ item.functionCode }}</td>
+            <td class="fw-medium">{{ item.nameVi }}</td>
+            <td class="text-muted">{{ item.nameEn }}</td>
+            <td>{{ parentName(item) }}</td>
+            <td>
+              <code *ngIf="item.route" class="text-primary">{{ item.route }}</code>
+              <span *ngIf="!item.route" class="text-muted">–</span>
+            </td>
+            <td class="col-center">
+              <span class="function-type-badge">{{ item.functionType }}</span>
+            </td>
+            <td class="col-status">
+              <span
+                class="status-badge"
+                [ngClass]="item.isActive ? 'status-active' : 'status-inactive'">
+                {{ (item.isActive ? 'common.active' : 'common.inactive') | translate }}
+              </span>
+            </td>
+            <td class="col-actions">
+              <div class="btn-action-group">
+                <a
+                  class="btn-action btn-view"
+                  [routerLink]="['/security/functions', item.functionId, 'view']"
+                  [title]="'common.view' | translate"
+                  [attr.aria-label]="'common.view' | translate">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </a>
+                <a
+                  *hasPermission="['ADMIN_FUNCTIONS', 'UPDATE']"
+                  class="btn-action btn-edit"
+                  [routerLink]="['/security/functions', item.functionId, 'edit']"
+                  [title]="'common.edit' | translate"
+                  [attr.aria-label]="'common.edit' | translate">
+                  <i class="bi bi-pencil" aria-hidden="true"></i>
+                </a>
+                <ng-container *hasPermission="['ADMIN_FUNCTIONS', 'DELETE']">
+                  <button
+                    *ngIf="item.isActive && !item.isSystemFunction"
+                    class="btn-action btn-delete"
+                    type="button"
+                    [disabled]="confirmingFunctionId === item.functionId || deactivatingFunctionId === item.functionId"
+                    [title]="'common.deactivate' | translate"
+                    [attr.aria-label]="'common.deactivate' | translate"
+                    (click)="deactivateFunction(item)">
+                    <app-loading-spinner
+                      *ngIf="deactivatingFunctionId === item.functionId"
+                      [compact]="true"
+                      [showLabel]="false">
+                    </app-loading-spinner>
+                    <i
+                      *ngIf="deactivatingFunctionId !== item.functionId"
+                      class="bi bi-archive"
+                      aria-hidden="true">
+                    </i>
+                  </button>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- Empty State: Filtered with 0 results -->
+        <tr *ngIf="(!loading || hasLoaded) && !errorMessage && pagedFunctions.length === 0 && isFiltered">
+          <td colspan="9" class="p-0">
+            <app-empty-state
+              [icon]="'bi-search'"
+              [title]="'common.noMatchesFoundTitle'"
+              [message]="'common.noMatchesFoundMessage'"
+              [actionText]="'common.reset'"
+              [actionIcon]="'bi-arrow-counterclockwise'"
+              (actionClick)="resetFilter()">
+            </app-empty-state>
+          </td>
+        </tr>
+
+        <!-- Empty State: Entire Table has no functions -->
+        <tr *ngIf="(!loading || hasLoaded) && !errorMessage && pagedFunctions.length === 0 && !isFiltered">
+          <td colspan="9" class="p-0">
+            <app-empty-state
+              [icon]="'bi-shield-check'"
+              [title]="'common.noData'"
+              [message]="'security.functions.empty'"
+              [actionText]="'security.functions.addFunction'"
+              [actionIcon]="'bi-plus-lg'"
+              (actionClick)="navigateCreate()">
+            </app-empty-state>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="totalItems > 0" class="data-card-footer">
+    <app-pagination
+      [currentPage]="currentPage"
+      [pageSize]="pageSize"
+      [totalItems]="totalItems"
+      (pageChange)="changePage($event)"
+      (pageSizeChange)="changePageSize($event)">
+    </app-pagination>
+  </div>
+</section>
+</ng-container>
+
+<ng-template #noViewPermission>
+  <section class="data-card">
+    <app-empty-state
+      [icon]="'bi-eye-slash'"
+      [title]="'security.permissions.noViewPermissionTitle'"
+      [message]="'security.permissions.noViewPermissionMessage'">
+    </app-empty-state>
+  </section>
+</ng-template>

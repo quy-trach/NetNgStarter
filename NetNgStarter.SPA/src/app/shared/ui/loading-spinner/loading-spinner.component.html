@@ -1,0 +1,25 @@
+<!-- Top horizontal indeterminate progress bar (YouTube / GitHub style) -->
+<div
+  class="top-progress-bar"
+  [class.is-fixed]="fixed"
+  [style.--progress-height]="height"
+  [style.--progress-color]="color"
+  role="progressbar"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-busy="true"
+  [attr.aria-label]="label | translate">
+  <div class="progress-track">
+    <div class="progress-bar-primary"></div>
+    <div class="progress-bar-secondary"></div>
+  </div>
+</div>
+
+<!-- Compact inline spinner for buttons & tight spaces -->
+<span *ngIf="compact" class="inline-spinner" aria-hidden="true"></span>
+
+<!-- Inline feedback placeholder with spinner ring for tables / card bodies -->
+<div *ngIf="!compact && showLabel" class="loading-inline-feedback" aria-hidden="true">
+  <span class="loading-spinner-ring" aria-hidden="true"></span>
+  <span class="loading-inline-text">{{ label | translate }}</span>
+</div>

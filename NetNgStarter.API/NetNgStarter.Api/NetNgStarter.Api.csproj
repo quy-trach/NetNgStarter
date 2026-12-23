@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>8c7f2d14-9b3a-4e82-a5c1-7d9e4f2a6b83</UserSecretsId>
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot\uploads\**;Logs\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="Resources\Template\**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\Other\**" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.13" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.13">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="FastEndpoints" Version="7.1.1" />
+    <PackageReference Include="FastEndpoints.Swagger" Version="7.1.1" />
+    <PackageReference Include="Scalar.AspNetCore" Version="2.11.10" />
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetNgStarter.Application\NetNgStarter.Application.csproj" />
+    <ProjectReference Include="..\NetNgStarter.Infrastructure\NetNgStarter.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Ignore runtime uploaded assets and Serilog log files from MSBuild Content and dotnet watch to avoid Hot Reload crash -->
+    <Content Remove="wwwroot\uploads\**" />
+    <Watch Remove="wwwroot\uploads\**" />
+    <Content Remove="Logs\**" />
+    <Watch Remove="Logs\**" />
+  </ItemGroup>
+
+</Project>

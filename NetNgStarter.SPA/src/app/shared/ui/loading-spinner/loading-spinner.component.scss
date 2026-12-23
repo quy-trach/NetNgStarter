@@ -1,0 +1,154 @@
+:host {
+  display: block;
+
+  &.loading-compact {
+    display: inline-flex;
+    align-items: center;
+    margin: 0 !important;
+    vertical-align: middle;
+  }
+}
+
+.top-progress-bar {
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: var(--progress-height, 5px);
+  overflow: hidden;
+  pointer-events: none;
+  background-color: rgba(65, 109, 93, 0.16);
+
+  &.is-fixed {
+    position: fixed;
+    top: 0;
+    z-index: 99999;
+  }
+
+  &:not(.is-fixed) {
+    position: absolute;
+    top: 0;
+    z-index: 10;
+  }
+
+  .progress-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .progress-bar-primary,
+  .progress-bar-secondary {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    transform-origin: left center;
+    will-change: transform;
+    background: linear-gradient(
+      90deg,
+      var(--progress-color, #416d5d) 0%,
+      #3ca878 50%,
+      #67c99d 100%
+    );
+    box-shadow:
+      0 0 10px rgba(60, 168, 120, 0.8),
+      0 1px 4px rgba(27, 74, 64, 0.5);
+    border-radius: 0 3px 3px 0;
+  }
+
+  .progress-bar-primary {
+    animation: top-bar-primary 1.8s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+  }
+
+  .progress-bar-secondary {
+    animation: top-bar-secondary 1.8s cubic-bezier(0.165, 0.84, 0.44, 1) infinite;
+    animation-delay: 0.9s;
+  }
+}
+
+/* Compact spinner inside buttons */
+.inline-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: spinner-rotate 0.65s linear infinite;
+  vertical-align: middle;
+}
+
+/* Inline feedback for tables and cards */
+.loading-inline-feedback {
+  display: flex;
+  flex-direction: column;
+  min-height: 100px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 16px;
+  color: #416d5d;
+
+  .loading-spinner-ring {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    border: 3.5px solid rgba(65, 109, 93, 0.2);
+    border-top-color: #416d5d;
+    border-radius: 50%;
+    animation: spinner-rotate 0.75s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+  }
+
+  .loading-inline-text {
+    font-size: var(--font-size-secondary, 0.9375rem);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    color: #416d5d;
+    animation: inline-pulse 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes spinner-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes top-bar-primary {
+  0% {
+    transform: translateX(-100%) scaleX(0.15);
+  }
+  60% {
+    transform: translateX(30%) scaleX(0.75);
+  }
+  100% {
+    transform: translateX(110%) scaleX(0.15);
+  }
+}
+
+@keyframes top-bar-secondary {
+  0% {
+    transform: translateX(-110%) scaleX(0.05);
+  }
+  60% {
+    transform: translateX(15%) scaleX(0.6);
+  }
+  100% {
+    transform: translateX(110%) scaleX(0.05);
+  }
+}
+
+@keyframes inline-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,10 @@
+<section class="crud-page-header">
+  <div class="header-content">
+    <p *ngIf="eyebrow" class="eyebrow">{{ eyebrow | translate }}</p>
+    <h1 class="page-title">{{ title | translate }}</h1>
+    <p *ngIf="subtitle" class="page-subtitle">{{ subtitle | translate }}</p>
+  </div>
+  <div class="header-actions">
+    <ng-content></ng-content>
+  </div>
+</section>

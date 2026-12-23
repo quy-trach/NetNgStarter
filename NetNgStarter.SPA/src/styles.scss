@@ -1,0 +1,119 @@
+@use './app/shared/styles/crud-patterns.scss';
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --font-size-caption: 0.8125rem;
+  --font-size-secondary: 0.9375rem;
+  --font-size-body: 1.0625rem;
+  --font-size-heading-sm: 1.35rem;
+  --font-size-heading: 1.65rem;
+  --font-size-display: 2rem;
+  --font-size-icon: 1.35rem;   
+
+  /* === NetNgStarter Unified Brand & Theme System Tokens === */
+  /* 1. Primary Brand Palette */
+  --app-primary: #183e37;               /* Main brand color (Sidebar, key active elements) */
+  --app-primary-hover: #112d28;         /* Darker shade on button / element hover */
+  --app-primary-heading: #203d36;       /* Deep pine green for headings, labels, prominent titles */
+  --app-primary-accent: #2b6f56;        /* Medium accent pine for indicators, active dots */
+  --app-primary-focus: #3b715c;         /* Interactive focus outline & hover borders */
+  --app-primary-surface: #ecf5f0;       /* Soft mint surface tint for active tabs/cards */
+  --app-primary-surface-hover: #f6faf8; /* Lightest mint tint for subtle background / hover */
+
+  /* 2. Neutrals & Borders */
+  --app-text: #2b3f36;                  /* Primary body text */
+  --app-text-muted: #64748b;            /* Secondary muted text */
+  --app-border: #d0ded6;                /* Standard input / card border */
+  --app-border-subtle: #e1e9e4;         /* Container / table divider border */
+  --app-surface-light: #fafcfb;         /* Neutral light surface */
+
+  /* 3. Status Semantic Colors */
+  --app-status-available: #137333;
+  --app-status-available-bg: #e6f4ea;
+  --app-status-available-border: #c2e7cc;
+
+  --app-status-occupied: #dc2626;
+  --app-status-occupied-bg: #fee2e2;
+  --app-status-occupied-border: #fecaca;
+
+  --app-status-deposit: #2563eb;
+  --app-status-deposit-bg: #eff6ff;
+  --app-status-deposit-border: #bae6fd;
+
+  --app-status-maintenance: #d97706;
+  --app-status-maintenance-bg: #fdf2d8;
+  --app-status-maintenance-border: #fde68a;
+
+  --app-status-secondary: #555e66;
+  --app-status-secondary-bg: #edeef0;
+  --app-status-secondary-border: #cbd5e1;
+
+  /* 4. Export & File Brand Tokens */
+  --app-excel: #107c41;
+  --app-excel-hover: #0b5e31;
+  --app-excel-bg: #ebf7f0;
+  --app-excel-border: #b6e3c8;
+
+  --app-pdf: #d93025;
+  --app-pdf-hover: #b3261e;
+  --app-pdf-bg: #fdeeed;
+  --app-pdf-border: #f7c1be;
+
+  /* Form controls mapped directly to unified tokens */
+  --form-label-color: var(--app-primary-heading);
+  --form-control-color: var(--app-text);
+  --form-control-border: var(--app-border);
+  --form-control-border-focus: var(--app-primary-focus);
+  --form-control-background: #ffffff;
+  --form-control-focus-shadow: 0 0 0 0.2rem rgba(59, 113, 92, 0.16);
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  font-size: var(--font-size-body);
+}
+
+body.dialog-open,
+html.dialog-open {
+  overflow: hidden !important;
+  touch-action: none;
+}
+
+.form-label {
+  margin-bottom: 6px;
+  color: var(--form-label-color);
+  font-size: var(--font-size-secondary);
+  font-weight: 600;
+}
+
+.form-control,
+.form-select {
+  min-height: 42px;
+  border-color: var(--form-control-border);
+  border-radius: 5px;
+  background-color: var(--form-control-background);
+  color: var(--form-control-color);
+  font-size: var(--font-size-secondary);
+}
+
+.form-control::placeholder {
+  color: #8a9891;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--form-control-border-focus);
+  box-shadow: var(--form-control-focus-shadow);
+}
+
+.form-check-input:checked {
+  border-color: var(--app-primary);
+  background-color: var(--app-primary);
+}

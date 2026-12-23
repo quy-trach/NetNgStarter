@@ -1,0 +1,361 @@
+<app-page-header
+  [eyebrow]="'security.title'"
+  [title]="'security.accounts.authorizeTitle'"
+  [subtitle]="'security.accounts.authorizeDescription'">
+  <button
+    class="btn btn-outline-secondary btn-sm"
+    type="button"
+    (click)="loadAuthorizations()"
+    [disabled]="loading || saving">
+    <i class="bi bi-arrow-clockwise me-1" [class.spin]="loading" aria-hidden="true"></i>
+    <span class="d-none d-sm-inline">{{ 'common.retry' | translate }}</span>
+  </button>
+  <button
+    class="btn btn-outline-secondary btn-sm"
+    type="button"
+    (click)="cancel()"
+    [disabled]="saving">
+    <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+    {{ 'common.back' | translate }}
+  </button>
+</app-page-header>
+
+<!-- Error Alert -->
+<div
+  *ngIf="errorMessage"
+  class="alert alert-danger d-flex align-items-center justify-content-between mb-3"
+  role="alert">
+  <div class="d-flex align-items-center">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    <div>{{ errorMessage | translate }}</div>
+  </div>
+  <button
+    *ngIf="loadFailed"
+    class="btn btn-sm btn-outline-danger ms-2"
+    type="button"
+    (click)="loadAuthorizations()">
+    {{ 'common.retry' | translate }}
+  </button>
+</div>
+
+<section class="form-card">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="py-5 text-center">
+    <app-loading-spinner></app-loading-spinner>
+  </div>
+
+  <!-- Main Form Content -->
+  <form *ngIf="!loading && data" (ngSubmit)="save()" novalidate>
+    <!-- SECTION 1: Account Identity & Action Permissions -->
+    <div class="authorize-top-section">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="authFormUsername">
+            {{ 'security.accounts.username' | translate }}
+          </label>
+          <div class="input-icon-group">
+            <i class="bi bi-person input-icon" aria-hidden="true"></i>
+            <input
+              id="authFormUsername"
+              class="form-control bg-light"
+              type="text"
+              [value]="data.username"
+              [disabled]="true"
+              readonly />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="authFormDisplayName">
+            {{ 'security.accounts.displayName' | translate }}
+          </label>
+          <div class="input-icon-group">
+            <i class="bi bi-card-text input-icon" aria-hidden="true"></i>
+            <input
+              id="authFormDisplayName"
+              class="form-control bg-light"
+              type="text"
+              [value]="data.displayName"
+              [disabled]="true"
+              readonly />
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Permissions Multi-Select Control -->
+      <div class="form-group mb-0">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+          <label class="form-label mb-0">
+            <i class="bi bi-shield-lock me-1 text-muted" aria-hidden="true"></i>
+            {{ 'security.permissions.selectActionsLabel' | translate }}
+          </label>
+          <span class="counter-badge">
+            {{ selectedActions.length }} / {{ availableOptions.length }} {{ 'security.permissions.actionsSelected' | translate }}
+          </span>
+        </div>
+
+        <!-- Angular ng-select [multiple]="true" Container -->
+        <div
+          #multiSelectRef
+          class="ng-select-multiple"
+          [class.open]="dropdownOpen">
+
+          <!-- Control Box (Selected Tags + Search Input + Clear/Chevron) -->
+          <div
+            class="ng-select-container"
+            (click)="openDropdown()">
+            <div class="ng-value-container">
+              <!-- Placeholder when empty and not typing -->
+              <span
+                *ngIf="selectedActions.length === 0 && !optionSearchKeyword"
+                class="ng-placeholder">
+                {{ 'security.permissions.selectActionsPlaceholder' | translate }}
+              </span>
+
+              <!-- Selected Permission Tags (ng-value) -->
+              <span
+                *ngFor="let actionCode of selectedActions"
+                class="ng-value">
+                <i
+                  *ngIf="getOptionByCode(actionCode) as opt"
+                  class="bi me-1"
+                  [ngClass]="opt.icon"
+                  aria-hidden="true">
+                </i>
+                <span class="ng-value-label">
+                  {{ ('security.permissions.actions.' + actionCode) | translate }}
+                </span>
+                <button
+                  type="button"
+                  class="ng-value-icon"
+                  [title]="'common.delete' | translate"
+                  (click)="removeAction(actionCode, $event)">
+                  <i class="bi bi-x" aria-hidden="true"></i>
+                </button>
+              </span>
+
+              <!-- Inline filter input inside ng-select -->
+              <input
+                type="text"
+                class="ng-input"
+                name="optionSearchKeyword"
+                [(ngModel)]="optionSearchKeyword"
+                (focus)="openDropdown()"
+                [placeholder]="selectedActions.length === 0 ? '' : ('common.search' | translate) + '...'" />
+            </div>
+
+            <!-- Clear all & Dropdown Arrow -->
+            <div class="ng-actions">
+              <button
+                *ngIf="selectedActions.length > 0"
+                type="button"
+                class="ng-clear-wrapper"
+                [title]="'security.permissions.untoggleAll' | translate"
+                (click)="clearAll($event)">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+              <span
+                class="ng-arrow-wrapper"
+                (click)="toggleDropdown($event)">
+                <i class="bi bi-chevron-down" [class.rotate]="dropdownOpen" aria-hidden="true"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Dropdown Options Panel (ng-dropdown-panel) -->
+          <div *ngIf="dropdownOpen" class="ng-dropdown-panel">
+            <!-- Panel Header Quick Actions -->
+            <div class="ng-dropdown-header">
+              <button
+                type="button"
+                class="ng-quick-btn"
+                [disabled]="isAllSelected"
+                (click)="selectAll($event)">
+                <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
+                {{ 'security.permissions.toggleAll' | translate }}
+              </button>
+              <button
+                type="button"
+                class="ng-quick-btn"
+                [disabled]="selectedActions.length === 0"
+                (click)="clearAll($event)">
+                <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+                {{ 'security.permissions.untoggleAll' | translate }}
+              </button>
+            </div>
+
+            <!-- Options List (Flowing Chip Tiles) -->
+            <ul class="ng-options-list" role="listbox" aria-multiselectable="true">
+              <li
+                *ngFor="let opt of filteredOptions; trackBy: trackByOptionCode"
+                class="ng-option"
+                role="option"
+                [class.selected]="isSelected(opt.code)"
+                [attr.aria-selected]="isSelected(opt.code)"
+                [title]="opt.descKey | translate"
+                (click)="toggleOption(opt.code, $event)">
+                <i class="bi" [ngClass]="opt.icon" aria-hidden="true"></i>
+                <span class="ng-option-label">
+                  {{ ('security.permissions.actions.' + opt.code) | translate }}
+                </span>
+                <button
+                  *ngIf="isSelected(opt.code)"
+                  type="button"
+                  class="ng-option-remove"
+                  [title]="'common.delete' | translate"
+                  (click)="removeAction(opt.code, $event)">
+                  <i class="bi bi-x" aria-hidden="true"></i>
+                </button>
+                <span *ngIf="!isSelected(opt.code)" class="ng-option-add" aria-hidden="true">
+                  <i class="bi bi-plus"></i>
+                </span>
+              </li>
+
+              <li *ngIf="filteredOptions.length === 0" class="ng-option-empty">
+                {{ 'common.noData' | translate }}
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-hint">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+          {{ 'security.permissions.selectActionsHint' | translate }}
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Functional Modules & Screens Grid -->
+    <div class="authorize-modules-section mt-4 pt-4 border-top">
+      <div class="modules-toolbar mb-3">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <span class="section-heading">
+            <i class="bi bi-folder2-open me-1 text-muted" aria-hidden="true"></i>
+            {{ 'security.accounts.authorizeDescription' | translate }}
+          </span>
+          <span class="counter-badge">
+            {{ getTotalSelectedCount() }} / {{ getTotalFeatureCount() }} {{ 'security.accounts.functionsSelected' | translate }}
+          </span>
+        </div>
+
+        <div class="d-flex align-items-center flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="isAllFunctionsSelected || saving"
+            (click)="selectAllFunctions()">
+            <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
+            {{ 'security.permissions.toggleAll' | translate }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm"
+            [disabled]="getTotalSelectedCount() === 0 || saving"
+            (click)="clearAllFunctions()">
+            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
+            {{ 'security.permissions.untoggleAll' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <!-- 2-Column Balanced Grid of Module Cards -->
+      <div class="form-grid-2 modules-grid">
+        <div
+          *ngFor="let module of data.modules; trackBy: trackByFunctionId"
+          class="module-card"
+          [class.module-card-active]="getSelectedFeatureCount(module) > 0">
+
+          <!-- Module Card Header -->
+          <div class="module-card-header">
+            <div class="module-title-group">
+              <span class="module-icon-box">
+                <i [class]="getModuleIconClass(module.icon)" aria-hidden="true"></i>
+              </span>
+              <span class="module-name">
+                {{ currentLang === 'en' ? module.nameEn : module.nameVi }}
+              </span>
+              <span class="module-count-pill">
+                {{ getSelectedFeatureCount(module) }}/{{ module.features.length || 1 }}
+              </span>
+            </div>
+
+            <div class="select-all-wrapper">
+              <input
+                [id]="'module-select-all-' + module.functionId"
+                class="form-check-input m-0"
+                type="checkbox"
+                [checked]="module.isAllSelected"
+                [indeterminate]="module.isIndeterminate"
+                [disabled]="isSecurityLocked(module) || saving"
+                (change)="toggleModule(module)" />
+              <label class="select-all-label" [for]="'module-select-all-' + module.functionId">
+                {{ (module.features.length === 0 ? 'security.accounts.allowAccess' : 'security.accounts.selectAll') | translate }}
+              </label>
+              <span
+                *ngIf="isSecurityLocked(module)"
+                class="status-badge status-warning ms-1 py-0 px-2"
+                [title]="'security.accounts.selfSecurityLocked' | translate">
+                <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
+                {{ 'security.accounts.locked' | translate }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Module Sub-features List -->
+          <div class="module-card-body" *ngIf="module.features.length > 0">
+            <div
+              *ngFor="let feature of module.features; trackBy: trackByFunctionId"
+              class="tree-feature-item"
+              [class.feature-selected]="feature.canView">
+              <input
+                [id]="'feat-' + feature.functionId"
+                class="form-check-input"
+                type="checkbox"
+                [name]="'feat-' + feature.functionId"
+                [(ngModel)]="feature.canView"
+                [disabled]="isSecurityLocked(module) || saving"
+                (change)="onFeatureChange(module, feature)" />
+              <label class="feature-label" [for]="'feat-' + feature.functionId">
+                <span class="feature-name">{{ currentLang === 'en' ? feature.nameEn : feature.nameVi }}</span>
+                <span class="feature-code">({{ feature.functionCode }})</span>
+                <i
+                  *ngIf="isSecurityLocked(module)"
+                  class="bi bi-lock-fill text-muted ms-auto small"
+                  [title]="'security.accounts.selfSecurityLocked' | translate">
+                </i>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form Footer Actions -->
+    <div class="form-actions">
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        (click)="cancel()"
+        [disabled]="saving">
+        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>
+        {{ 'common.cancel' | translate }}
+      </button>
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="saving || loading">
+        <app-loading-spinner *ngIf="saving" [compact]="true" [showLabel]="false" class="me-1"></app-loading-spinner>
+        <i *ngIf="!saving" class="bi bi-check-lg me-1" aria-hidden="true"></i>
+        {{ 'security.accounts.saveAuthorizations' | translate }}
+      </button>
+    </div>
+  </form>
+
+  <!-- Fallback back button when load fails -->
+  <div *ngIf="!loading && loadFailed" class="form-actions">
+    <button class="btn btn-outline-secondary" type="button" (click)="cancel()">
+      <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>
+      {{ 'common.back' | translate }}
+    </button>
+  </div>
+</section>

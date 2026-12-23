@@ -1,0 +1,160 @@
+<app-toast-host></app-toast-host>
+<app-confirmation-dialog-host></app-confirmation-dialog-host>
+
+<ng-container *ngIf="authService.isAuthenticated; else signIn">
+  <div
+    class="app-shell"
+    [class.sidebar-open]="sidebarOpen"
+    [class.sidebar-collapsed]="sidebarCollapsed">
+    <button
+      class="mobile-backdrop"
+      type="button"
+      [attr.aria-label]="'navigation.close' | translate"
+      (click)="closeSidebar()">
+    </button>
+
+    <aside class="sidebar" [attr.aria-label]="'navigation.main' | translate">
+      <a
+        class="brand"
+        routerLink="/"
+        [attr.aria-label]="'brand.name' | translate"
+        (click)="closeSidebar()">
+        <img class="brand-logo" src="assets/images/logo_system.png" alt="" />
+        <span class="brand-name">
+          <strong>{{ 'brand.name' | translate }}</strong>
+          <small>{{ 'brand.tagline' | translate }}</small>
+        </span>
+      </a>
+
+      <nav class="sidebar-navigation nav flex-column" [attr.aria-label]="'navigation.main' | translate">
+        <div *ngIf="navigationError" class="nav-load-error">
+          <span>{{ 'navigation.loadFailed' | translate }}</span>
+          <button class="btn btn-sm btn-outline-light" type="button" (click)="retryNavigation()">
+            {{ 'common.retry' | translate }}
+          </button>
+        </div>
+        <p *ngIf="navigationLoading && navigationGroups.length === 0" class="nav-empty">
+          <app-loading-spinner [compact]="true"></app-loading-spinner>
+        </p>
+        <div class="nav-group" *ngFor="let group of navigationGroups">
+          <button
+            class="nav-group-toggle"
+            [class.active]="isGroupActive(group)"
+            type="button"
+            [title]="group.label"
+            [attr.aria-expanded]="group.children.length > 0 ? group.expanded : null"
+            (click)="toggleGroup(group)">
+            <i [class]="'bi bi-' + (group.icon || 'circle')" aria-hidden="true"></i>
+            <span>{{ group.label }}</span>
+            <i
+              *ngIf="group.children.length > 0"
+              class="bi bi-chevron-down group-chevron"
+              [class.chevron-collapsed]="!group.expanded"
+              aria-hidden="true">
+            </i>
+          </button>
+
+          <div *ngIf="group.expanded && group.children.length > 0" class="nav-group-items">
+            <ng-container *ngFor="let item of group.children">
+              <a
+                *ngIf="isRouteAvailable(item.route); else unavailableItem"
+                class="nav-link nav-item"
+                [routerLink]="item.route"
+                routerLinkActive="active"
+                [title]="item.label"
+                (click)="closeSidebar()">
+                <span>{{ item.label }}</span>
+              </a>
+              <ng-template #unavailableItem>
+                <span class="nav-link nav-item nav-item-disabled" [title]="item.label" aria-disabled="true">
+                  <span>{{ item.label }}</span>
+                </span>
+              </ng-template>
+            </ng-container>
+          </div>
+        </div>
+      </nav>
+
+      <button
+        class="sidebar-minimizer"
+        type="button"
+        [attr.aria-label]="(sidebarCollapsed ? 'navigation.expand' : 'navigation.collapse') | translate"
+        (click)="toggleSidebar()">
+        <i [class]="sidebarCollapsed ? 'bi bi-chevron-bar-right' : 'bi bi-chevron-bar-left'" aria-hidden="true"></i>
+      </button>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar navbar">
+        <button
+          class="menu-toggle btn"
+          type="button"
+          [attr.aria-label]="'navigation.toggle' | translate"
+          [attr.aria-expanded]="sidebarOpen || !sidebarCollapsed"
+          (click)="toggleSidebar()">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+
+        <div class="breadcrumb mb-0">
+          <strong>{{ currentPageTitle }}</strong>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="language-options" role="group" [attr.aria-label]="'common.language' | translate">
+            <button
+              class="language-option btn"
+              [class.active]="language === 'vi'"
+              type="button"
+              [attr.aria-label]="'language.vietnamese' | translate"
+              [attr.aria-pressed]="language === 'vi'"
+              (click)="setLanguage('vi')">
+              <img src="assets/images/languages/logo_vn.png" alt="" />
+            </button>
+            <button
+              class="language-option btn"
+              [class.active]="language === 'en'"
+              type="button"
+              [attr.aria-label]="'language.english' | translate"
+              [attr.aria-pressed]="language === 'en'"
+              (click)="setLanguage('en')">
+              <img src="assets/images/languages/logo_en.png" alt="" />
+            </button>
+          </div>
+
+          <div class="user-menu" #userMenuRef>
+            <button
+              class="user-menu-toggle btn"
+              [class.active]="userMenuOpen"
+              type="button"
+              [attr.aria-label]="'account.menu' | translate"
+              [attr.aria-expanded]="userMenuOpen"
+              aria-haspopup="true"
+              (click)="toggleUserMenu($event)">
+              <span class="user-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
+              <span class="user-display-name">{{ authService.displayName }}</span>
+              <i
+                class="bi bi-chevron-down user-menu-chevron"
+                [class.chevron-open]="userMenuOpen"
+                aria-hidden="true">
+              </i>
+            </button>
+            <div class="user-menu-dropdown dropdown-menu dropdown-menu-end" [class.show]="userMenuOpen">
+              <button class="dropdown-item logout-item" type="button" (click)="logout()">
+                <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                {{ 'common.logout' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #signIn>
+  <app-login></app-login>
+</ng-template>

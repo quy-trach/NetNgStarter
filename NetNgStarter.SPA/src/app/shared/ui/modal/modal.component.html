@@ -1,0 +1,53 @@
+<div *ngIf="isOpen" class="modal-backdrop-custom">
+  <div
+    class="modal-dialog-custom"
+    [ngClass]="'modal-' + size"
+    role="dialog"
+    aria-modal="true"
+    (click)="$event.stopPropagation()">
+
+    <!-- Close button -->
+    <button
+      class="dialog-close-btn"
+      type="button"
+      [attr.aria-label]="'common.close' | translate"
+      (click)="onClose()">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+
+    <!-- Modal Header -->
+    <div class="modal-header-custom" *ngIf="title || titleKey || icon">
+      <div
+        *ngIf="icon"
+        class="dialog-icon-wrapper"
+        [class.tone-primary]="tone === 'primary'"
+        [class.tone-info]="tone === 'info'"
+        [class.tone-warning]="tone === 'warning'"
+        [class.tone-danger]="tone === 'danger'">
+        <i class="bi" [ngClass]="icon" aria-hidden="true"></i>
+      </div>
+      <div class="dialog-content">
+        <h2 class="dialog-title d-inline-flex align-items-center gap-2 flex-wrap" *ngIf="title || titleKey">
+          <span>{{ title || (titleKey | translate) }}</span>
+          <ng-content select="[modal-title-extra]"></ng-content>
+        </h2>
+        <p *ngIf="subtitle" class="dialog-message text-muted mb-0">
+          {{ subtitle }}
+        </p>
+        <ng-content select="[modal-subtitle]"></ng-content>
+      </div>
+    </div>
+    <ng-content select="[modal-header]"></ng-content>
+
+    <!-- Modal Body -->
+    <div class="modal-body-custom">
+      <ng-content select="[modal-body]"></ng-content>
+      <ng-content></ng-content>
+    </div>
+
+    <!-- Modal Footer -->
+    <div *ngIf="showFooter" class="modal-footer-custom">
+      <ng-content select="[modal-footer]"></ng-content>
+    </div>
+  </div>
+</div>

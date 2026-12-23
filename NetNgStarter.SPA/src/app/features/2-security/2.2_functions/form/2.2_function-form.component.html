@@ -1,0 +1,213 @@
+<app-page-header
+  [eyebrow]="'security.title'"
+  [title]="('security.functions.' + (mode === 'create' ? 'addFunction' : mode + 'Function'))"
+  [subtitle]="'security.functions.description'">
+  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="cancel()">
+    <i class="bi bi-arrow-left me-1"></i>
+    {{ 'common.back' | translate }}
+  </button>
+  <ng-container *hasPermission="['ADMIN_FUNCTIONS', 'UPDATE']">
+    <button
+      *ngIf="mode === 'view' && functionId"
+      class="btn btn-primary btn-sm ms-2"
+      type="button"
+      (click)="switchToEdit()">
+      <i class="bi bi-pencil me-1"></i>
+      {{ 'common.edit' | translate }}
+    </button>
+  </ng-container>
+</app-page-header>
+
+<div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center justify-content-between mb-3" role="alert">
+  <div>
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ errorMessage | translate }}
+  </div>
+  <div>
+    <button
+      *ngIf="errorMessage === 'common.errors.loadFailed' || errorMessage === 'security.functions.messages.loadFailed'"
+      class="btn btn-sm btn-outline-danger ms-2"
+      type="button"
+      (click)="loadFunctions()">
+      {{ 'common.retry' | translate }}
+    </button>
+  </div>
+</div>
+
+<section class="form-card">
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+
+  <form *ngIf="!loading && !errorMessage" (ngSubmit)="saveFunction()" #functionForm="ngForm" novalidate>
+    <fieldset [disabled]="saving || isReadOnly">
+      <div class="form-grid-2">
+      <!-- Function Code -->
+      <div class="form-group">
+        <label class="form-label" for="functionCode">
+          {{ 'security.functions.functionCode' | translate }}
+          <span class="required-mark">*</span>
+        </label>
+        <div class="input-icon-group">
+          <i class="bi bi-code-square input-icon" aria-hidden="true"></i>
+          <input
+            id="functionCode"
+            class="form-control"
+            [class.is-invalid]="submitted && !form.functionCode.trim()"
+            name="functionCode"
+            type="text"
+            maxlength="100"
+            [(ngModel)]="form.functionCode"
+            [readonly]="mode !== 'create'"
+            required />
+        </div>
+        <div *ngIf="submitted && !form.functionCode.trim()" class="invalid-feedback d-block">
+          {{ 'security.functions.messages.functionCodeRequired' | translate }}
+        </div>
+      </div>
+
+      <!-- Function Type -->
+      <div class="form-group">
+        <label class="form-label" for="functionType">
+          {{ 'security.functions.functionType' | translate }}
+          <span class="required-mark">*</span>
+        </label>
+        <app-custom-select [options]="functionTypeOptions" [(ngModel)]="form.functionType" [disabled]="mode === 'view'" name="functionType"></app-custom-select>
+      </div>
+
+      <!-- Name Vi -->
+      <div class="form-group">
+        <label class="form-label" for="functionNameVi">
+          {{ 'security.functions.nameVi' | translate }}
+          <span class="required-mark">*</span>
+        </label>
+        <div class="input-icon-group">
+          <i class="bi bi-fonts input-icon" aria-hidden="true"></i>
+          <input
+            id="functionNameVi"
+            class="form-control"
+            [class.is-invalid]="submitted && !form.nameVi.trim()"
+            name="nameVi"
+            type="text"
+            maxlength="150"
+            [(ngModel)]="form.nameVi"
+            required />
+        </div>
+        <div *ngIf="submitted && !form.nameVi.trim()" class="invalid-feedback d-block">
+          {{ 'security.functions.messages.nameViRequired' | translate }}
+        </div>
+      </div>
+
+      <!-- Name En -->
+      <div class="form-group">
+        <label class="form-label" for="functionNameEn">
+          {{ 'security.functions.nameEn' | translate }}
+          <span class="required-mark">*</span>
+        </label>
+        <div class="input-icon-group">
+          <i class="bi bi-translate input-icon" aria-hidden="true"></i>
+          <input
+            id="functionNameEn"
+            class="form-control"
+            [class.is-invalid]="submitted && !form.nameEn.trim()"
+            name="nameEn"
+            type="text"
+            maxlength="150"
+            [(ngModel)]="form.nameEn"
+            required />
+        </div>
+        <div *ngIf="submitted && !form.nameEn.trim()" class="invalid-feedback d-block">
+          {{ 'security.functions.messages.nameEnRequired' | translate }}
+        </div>
+      </div>
+
+      <!-- Parent Function -->
+      <div class="form-group">
+        <label class="form-label" for="parentFunction">{{ 'security.functions.parent' | translate }}</label>
+        <app-custom-select [options]="parentFunctionOptions" [(ngModel)]="form.parentFunctionId" [disabled]="mode === 'view'" name="parentFunctionId"></app-custom-select>
+      </div>
+
+      <!-- Route -->
+      <div class="form-group">
+        <label class="form-label" for="functionRoute">{{ 'security.functions.route' | translate }}</label>
+        <div class="input-icon-group">
+          <i class="bi bi-link-45deg input-icon" aria-hidden="true"></i>
+          <input
+            id="functionRoute"
+            class="form-control"
+            name="route"
+            type="text"
+            maxlength="255"
+            placeholder="/security/functions"
+            [(ngModel)]="form.route" />
+        </div>
+      </div>
+
+      <!-- Icon -->
+      <div class="form-group">
+        <label class="form-label" for="functionIcon">{{ 'security.functions.icon' | translate }}</label>
+        <div class="input-icon-group">
+          <i class="bi bi-app-indicator input-icon" aria-hidden="true"></i>
+          <input
+            id="functionIcon"
+            class="form-control"
+            name="icon"
+            type="text"
+            maxlength="100"
+            [(ngModel)]="form.icon" />
+        </div>
+      </div>
+
+      <!-- Display Order -->
+      <div class="form-group">
+        <label class="form-label" for="displayOrder">{{ 'security.functions.displayOrder' | translate }}</label>
+        <div class="input-icon-group">
+          <i class="bi bi-sort-numeric-down input-icon" aria-hidden="true"></i>
+          <input
+            id="displayOrder"
+            class="form-control"
+            name="displayOrder"
+            type="number"
+            min="1"
+            max="9999"
+            [(ngModel)]="form.displayOrder" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Status Toggle -->
+    <div class="mt-4 pt-3 border-top">
+      <div class="form-check form-switch">
+        <input
+          id="functionActive"
+          class="form-check-input"
+          name="isActive"
+          type="checkbox"
+          role="switch"
+          [(ngModel)]="form.isActive" />
+        <label class="form-check-label fw-medium text-dark user-select-none" for="functionActive">
+          {{ 'common.active' | translate }}
+        </label>
+      </div>
+    </div>
+  </fieldset>
+
+  <!-- Actions: Chỉ hiển thị ở chế độ Create và Edit (Chế độ View dùng nút Sửa/Quay lại trên Header) -->
+  <div *ngIf="!isReadOnly" class="form-actions">
+    <button class="btn btn-outline-secondary" type="button" (click)="cancel()">
+      <i class="bi bi-x-lg me-1"></i>
+      {{ 'common.cancel' | translate }}
+    </button>
+    <button class="btn btn-primary" type="submit" [disabled]="saving">
+      <app-loading-spinner *ngIf="saving" [compact]="true" [showLabel]="false" class="me-2"></app-loading-spinner>
+      <i *ngIf="!saving" class="bi bi-check-lg me-1" aria-hidden="true"></i>
+      {{ 'common.save' | translate }}
+    </button>
+  </div>
+</form>
+
+  <div *ngIf="!loading && errorMessage" class="form-actions">
+    <button class="btn btn-outline-secondary" type="button" (click)="cancel()">
+      <i class="bi bi-arrow-left me-1"></i>
+      {{ 'common.back' | translate }}
+    </button>
+  </div>
+</section>

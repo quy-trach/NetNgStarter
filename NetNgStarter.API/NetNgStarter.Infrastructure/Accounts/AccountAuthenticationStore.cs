@@ -1,0 +1,41 @@
+using NetNgStarter.Application.Accounts.DTOs;
+using NetNgStarter.Application.Accounts.Services;
+using NetNgStarter.Infrastructure.Common.Caching;
+using NetNgStarter.Infrastructure.Data;
+
+namespace NetNgStarter.Infrastructure.Accounts;
+
+public sealed class AccountAuthenticationStore(
+    NetNgStarterDbContext dbContext,
+    SecurityCacheService securityCache)
+    : IAccountAuthenticationStore
+{
+    public async Task<LoginUser?> FindLoginUserAsync(
+        string username,
+        CancellationToken cancellationToken)
+    {
+        var user = await dbContext.AppUsers
+            .AsNoTracking()
+            .SingleOrDefaultAsync(account => account.Username == username, cancellationToken);
+
+        return user is null
+            ? null
+            : new LoginUser(
+                user.AppUserId,
+                user.Username,
+                user.PasswordHash,
+                user.DisplayName,
+                user.IsActive);
+    }
+
+    public Task<bool> IsActiveUserAsync(
+        long appUserId,
+        CancellationToken cancellationToken) =>
+        securityCache.GetOrCreateIsActiveAsync(
+            appUserId,
+            () => dbContext.AppUsers
+                .AsNoTracking()
+                .AnyAsync(
+                    account => account.AppUserId == appUserId && account.IsActive,
+                    cancellationToken));
+}
