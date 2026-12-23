@@ -27,3 +27,42 @@ public interface IAccessTokenService
         string username,
         string displayName);
 }
+
+public interface IRefreshTokenService
+{
+    TimeSpan Lifetime { get; }
+
+    string GenerateRawToken();
+
+    string ComputeHash(string rawToken);
+}
+
+public interface IRefreshTokenStore
+{
+    Task StoreAsync(
+        long appUserId,
+        string tokenHash,
+        Guid familyId,
+        DateTime expiresAtUtc,
+        string? ipAddress,
+        string? userAgent,
+        CancellationToken cancellationToken);
+
+    Task<RefreshTokenRotationResult> RotateAsync(
+        string currentTokenHash,
+        string newTokenHash,
+        DateTime newExpiresAtUtc,
+        string? ipAddress,
+        string? userAgent,
+        CancellationToken cancellationToken);
+
+    Task RevokeByTokenHashAsync(
+        string tokenHash,
+        string reason,
+        CancellationToken cancellationToken);
+
+    Task RevokeAllForUserAsync(
+        long appUserId,
+        string reason,
+        CancellationToken cancellationToken);
+}

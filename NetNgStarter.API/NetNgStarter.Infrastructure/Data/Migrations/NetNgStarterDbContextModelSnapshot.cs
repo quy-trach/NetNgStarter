@@ -175,6 +175,67 @@ namespace NetNgStarter.Infrastructure.Data.Migrations
                     b.ToTable("Functions");
                 });
 
+            modelBuilder.Entity("NetNgStarter.Domain.Accounts.RefreshToken", b =>
+                {
+                    b.Property<long>("RefreshTokenId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RefreshTokenId"));
+
+                    b.Property<long>("AppUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("(sysutcdatetime())", "DF_RefreshTokens_CreatedAtUtc");
+
+                    b.Property<string>("CreatedByIp")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ReplacedByTokenHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("RevokedReason")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("RefreshTokenId");
+
+                    b.HasIndex(new[] { "AppUserId", "RevokedAtUtc", "ExpiresAtUtc" }, "IX_RefreshTokens_AppUser_Active");
+
+                    b.HasIndex(new[] { "FamilyId" }, "IX_RefreshTokens_FamilyId");
+
+                    b.HasIndex(new[] { "TokenHash" }, "UQ_RefreshTokens_TokenHash")
+                        .IsUnique();
+
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
             modelBuilder.Entity("NetNgStarter.Domain.Accounts.Role", b =>
                 {
                     b.Property<int>("RoleId")
@@ -324,6 +385,70 @@ namespace NetNgStarter.Infrastructure.Data.Migrations
                     b.ToTable("UserRoles");
                 });
 
+            modelBuilder.Entity("NetNgStarter.Domain.Security.AuditLog", b =>
+                {
+                    b.Property<long>("AuditLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AuditLogId"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<long?>("ActorUserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ActorUsername")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ChangedColumns")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("(sysutcdatetime())", "DF_AuditLogs_CreatedAtUtc");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("NewValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OldValues")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TraceId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("AuditLogId");
+
+                    b.HasIndex(new[] { "ActorUserId" }, "IX_AuditLogs_ActorUserId");
+
+                    b.HasIndex(new[] { "CreatedAtUtc" }, "IX_AuditLogs_CreatedAtUtc");
+
+                    b.HasIndex(new[] { "EntityName", "EntityId" }, "IX_AuditLogs_EntityName_EntityId");
+
+                    b.ToTable("AuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("NetNgStarter.Domain.Accounts.AppUser", b =>
                 {
                     b.HasOne("NetNgStarter.Domain.Accounts.AppUser", "CreatedByUser")
@@ -370,6 +495,18 @@ namespace NetNgStarter.Infrastructure.Data.Migrations
                     b.Navigation("ParentFunction");
 
                     b.Navigation("UpdatedByUser");
+                });
+
+            modelBuilder.Entity("NetNgStarter.Domain.Accounts.RefreshToken", b =>
+                {
+                    b.HasOne("NetNgStarter.Domain.Accounts.AppUser", "AppUser")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("AppUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_RefreshTokens_AppUsers");
+
+                    b.Navigation("AppUser");
                 });
 
             modelBuilder.Entity("NetNgStarter.Domain.Accounts.Role", b =>
@@ -454,6 +591,8 @@ namespace NetNgStarter.Infrastructure.Data.Migrations
                     b.Navigation("InverseParentUser");
 
                     b.Navigation("InverseUpdatedByUser");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("RoleCreatedByUsers");
 

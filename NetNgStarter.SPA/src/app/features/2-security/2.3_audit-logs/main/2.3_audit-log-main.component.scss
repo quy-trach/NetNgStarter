@@ -1,0 +1,91 @@
+:host {
+  display: block;
+}
+
+.filter-item-date {
+  flex: 0 1 170px;
+  min-width: 155px;
+}
+
+.changed-cols-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.col-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: #edf3ef;
+  color: #244136;
+  border: 1px solid #d4e2da;
+
+  &.col-chip-more {
+    background: #f5f7f6;
+    color: #5b6e66;
+  }
+}
+
+.audit-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 16px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .meta-label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #6b7d75;
+    margin-bottom: 2px;
+  }
+
+  .meta-span-2 {
+    grid-column: span 2;
+  }
+}
+
+.diff-table-wrap {
+  border: 1px solid #e1e9e4;
+  border-radius: 8px;
+  overflow: hidden;
+
+  .col-field {
+    width: 24%;
+  }
+
+  .col-val {
+    width: 38%;
+  }
+}
+
+.diff-cell {
+  word-break: break-word;
+  white-space: pre-wrap;
+
+  code {
+    font-size: 0.82rem;
+  }
+}
+
+.diff-row-changed {
+  .diff-old {
+    background-color: #fef3f2 !important;
+    code {
+      color: #b42318;
+    }
+  }
+
+  .diff-new {
+    background-color: #ecfdf3 !important;
+    code {
+      color: #067647;
+    }
+  }
+}

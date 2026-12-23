@@ -4,6 +4,8 @@ import {
   AccountDetail,
   AccountRole,
   AccountSummary,
+  AuditLogItem,
+  AuditLogQueryRequest,
   CreateAccountRequest,
   FunctionCatalogItem,
   FunctionWriteRequest,
@@ -12,7 +14,9 @@ import {
 } from '../../core/models/2-security';
 import { S_2_1_AccountService } from '../../core/services/2-security/s_2_1_account.service';
 import { S_2_2_FunctionService } from '../../core/services/2-security/s_2_2_function.service';
+import { S_2_3_AuditLogService } from '../../core/services/2-security/s_2_3_audit-log.service';
 import { PermissionService } from '../../core/services/2-security/permission.service';
+import { PagedResult } from '../../core/models/common/pagination.models';
 
 export * from '../../core/models/2-security';
 
@@ -28,6 +32,7 @@ export class SecurityApiService {
   constructor(
     private readonly accountService: S_2_1_AccountService,
     private readonly functionService: S_2_2_FunctionService,
+    private readonly auditLogService: S_2_3_AuditLogService,
     private readonly permissionService: PermissionService,
   ) {
     this.navigationRefresh$ = this.functionService.navigationRefresh$;
@@ -79,5 +84,13 @@ export class SecurityApiService {
 
   getMyPermissions(): Observable<UserEffectivePermissions> {
     return this.permissionService.loadMyPermissions();
+  }
+
+  getAuditLogs(request: AuditLogQueryRequest): Observable<PagedResult<AuditLogItem>> {
+    return this.auditLogService.getAuditLogs(request);
+  }
+
+  getAuditLogEntities(): Observable<string[]> {
+    return this.auditLogService.getEntityNames();
   }
 }

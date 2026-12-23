@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/Logs/
+**/wwwroot/uploads/*
+!**/wwwroot/uploads/.gitkeep
+**/appsettings*.json
+!**/appsettings.example.json
+**/*.user
+**/*.suo
+*.sql
+*.lic
+.git/

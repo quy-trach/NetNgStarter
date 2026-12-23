@@ -16,3 +16,21 @@ public sealed class LoginRequestValidator : Validator<LoginRequest>
         RuleFor(request => request.Password).NotEmpty().MaximumLength(256);
     }
 }
+
+public sealed class RefreshTokenRequest
+{
+    public string RefreshToken { get; set; } = string.Empty;
+}
+
+public sealed class RefreshTokenRequestValidator : Validator<RefreshTokenRequest>
+{
+    public RefreshTokenRequestValidator()
+    {
+        RuleFor(request => request.RefreshToken).NotEmpty().MaximumLength(512);
+    }
+}
+
+public sealed class LogoutRequest
+{
+    public string? RefreshToken { get; set; }
+}

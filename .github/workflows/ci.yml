@@ -1,0 +1,120 @@
+name: CI Build & Verify
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - 'feat/*'
+      - 'fix/*'
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (.NET 10 API)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('NetNgStarter.API/**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore NuGet dependencies & local tools
+        run: |
+          dotnet restore NetNgStarter.slnx
+          dotnet tool restore
+
+      - name: Build solution (Release)
+        run: dotnet build NetNgStarter.slnx --no-restore --configuration Release
+
+      - name: Check EF Core migration model consistency
+        env:
+          ConnectionStrings__DefaultConnection: 'Server=localhost;Database=NetNgStarterCi;Trusted_Connection=True;TrustServerCertificate=True;'
+          Authentication__SigningKey: 'ci-verification-signing-key-at-least-32-bytes'
+          Authentication__Issuer: 'NetNgStarter'
+          Authentication__Audience: 'NetNgStarter'
+        run: |
+          dotnet tool run dotnet-ef migrations has-pending-model-changes \
+            --project NetNgStarter.API/NetNgStarter.Infrastructure \
+            --startup-project NetNgStarter.API/NetNgStarter.Api \
+            --configuration Release \
+            --no-build
+
+  frontend:
+    name: Frontend (Angular 19 SPA)
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: NetNgStarter.SPA
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: NetNgStarter.SPA/package-lock.json
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Production build (Angular CLI)
+        run: npm run build
+
+      - name: Verify VI / EN i18n dictionary parity
+        run: |
+          node -e "
+            const fs = require('fs');
+            const flatten = (obj, prefix = '') =>
+              Object.entries(obj).flatMap(([k, v]) =>
+                v && typeof v === 'object' ? flatten(v, prefix ? prefix + '.' + k : k) : [prefix ? prefix + '.' + k : k]
+              );
+            const en = flatten(JSON.parse(fs.readFileSync('src/assets/i18n/en.json', 'utf8')));
+            const vi = flatten(JSON.parse(fs.readFileSync('src/assets/i18n/vi.json', 'utf8')));
+            const missingInVi = en.filter(k => !vi.includes(k));
+            const missingInEn = vi.filter(k => !en.includes(k));
+            console.log('EN keys:', en.length, '| VI keys:', vi.length);
+            if (missingInVi.length || missingInEn.length) {
+              console.error('Missing in vi.json:', missingInVi);
+              console.error('Missing in en.json:', missingInEn);
+              process.exit(1);
+            }
+          "
+
+  docker-compose:
+    name: Validate Docker Compose
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml configuration
+        run: docker compose --env-file .env.example config -q
