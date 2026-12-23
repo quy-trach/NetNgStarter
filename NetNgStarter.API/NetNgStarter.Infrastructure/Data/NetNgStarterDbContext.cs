@@ -1,4 +1,5 @@
 using NetNgStarter.Domain.Accounts;
+using NetNgStarter.Domain.Security;
 
 namespace NetNgStarter.Infrastructure.Data;
 
@@ -20,6 +21,8 @@ public partial class NetNgStarterDbContext : DbContext
     public virtual DbSet<UserFunctionPermission> UserFunctionPermissions { get; set; }
 
     public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
+
+    public virtual DbSet<AuditLog> AuditLogs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -195,6 +198,27 @@ public partial class NetNgStarterDbContext : DbContext
                 .HasForeignKey(d => d.AppUserId)
                 .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("FK_RefreshTokens_AppUsers");
+        });
+
+        modelBuilder.Entity<AuditLog>(entity =>
+        {
+            entity.HasKey(e => e.AuditLogId);
+
+            entity.ToTable("AuditLogs");
+
+            entity.HasIndex(e => e.CreatedAtUtc, "IX_AuditLogs_CreatedAtUtc");
+            entity.HasIndex(e => new { e.EntityName, e.EntityId }, "IX_AuditLogs_EntityName_EntityId");
+            entity.HasIndex(e => e.ActorUserId, "IX_AuditLogs_ActorUserId");
+
+            entity.Property(e => e.ActorUsername).HasMaxLength(100);
+            entity.Property(e => e.Action).HasMaxLength(20);
+            entity.Property(e => e.EntityName).HasMaxLength(100);
+            entity.Property(e => e.EntityId).HasMaxLength(128);
+            entity.Property(e => e.IpAddress).HasMaxLength(64);
+            entity.Property(e => e.TraceId).HasMaxLength(64);
+            entity.Property(e => e.CreatedAtUtc)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysutcdatetime())", "DF_AuditLogs_CreatedAtUtc");
         });
 
         OnModelCreatingPartial(modelBuilder);

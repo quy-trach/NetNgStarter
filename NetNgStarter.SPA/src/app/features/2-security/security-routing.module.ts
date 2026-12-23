@@ -18,6 +18,13 @@ const routes: Routes = [
       import('./2.2_functions/function.module').then((m) => m.FunctionModule),
   },
   {
+    path: 'audit-logs',
+    canActivate: [PermissionGuard],
+    data: { requiresAdmin: true },
+    loadChildren: () =>
+      import('./2.3_audit-logs/audit-log.module').then((m) => m.AuditLogModule),
+  },
+  {
     path: 'permissions',
     redirectTo: 'accounts',
     pathMatch: 'full',

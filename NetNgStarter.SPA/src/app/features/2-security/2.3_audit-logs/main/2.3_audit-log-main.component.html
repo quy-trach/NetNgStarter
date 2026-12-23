@@ -1,0 +1,322 @@
+<app-page-header
+  [eyebrow]="'security.title'"
+  [title]="'security.auditLogs.title'">
+  <button
+    *hasPermission="['ADMIN_AUDIT_LOGS', 'VIEW']"
+    class="btn btn-outline-secondary btn-sm"
+    type="button"
+    (click)="loadEntityNames(); loadAuditLogs()"
+    [disabled]="loading">
+    <i class="bi bi-arrow-clockwise me-1" [class.spin]="loading"></i>
+    {{ 'common.retry' | translate }}
+  </button>
+</app-page-header>
+
+<ng-container *hasPermission="['ADMIN_AUDIT_LOGS', 'VIEW']; else noViewPermission">
+  <div
+    *ngIf="errorMessage"
+    class="alert alert-danger d-flex align-items-center justify-content-between mb-3"
+    role="alert">
+    <div>
+      <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+      {{ errorMessage | translate }}
+    </div>
+    <button class="btn btn-sm btn-outline-danger" type="button" (click)="loadAuditLogs()">
+      {{ 'common.retry' | translate }}
+    </button>
+  </div>
+
+  <!-- Search & Filter Card -->
+  <section class="filter-card">
+    <div class="filter-row">
+      <div class="filter-item filter-item-search">
+        <label for="auditKeyword">{{ 'common.keyword' | translate }}</label>
+        <div class="input-icon-group">
+          <i class="bi bi-search input-icon" aria-hidden="true"></i>
+          <input
+            id="auditKeyword"
+            class="form-control"
+            type="text"
+            [(ngModel)]="keyword"
+            (keyup.enter)="applySearch()"
+            [placeholder]="'security.auditLogs.searchPlaceholder' | translate" />
+        </div>
+      </div>
+
+      <div class="filter-item filter-item-select">
+        <label for="auditEntity">{{ 'security.auditLogs.entityName' | translate }}</label>
+        <app-custom-select
+          id="auditEntity"
+          [options]="entityOptions"
+          [(ngModel)]="entityName"
+          (valueChange)="applySearch()">
+        </app-custom-select>
+      </div>
+
+      <div class="filter-item filter-item-select">
+        <label for="auditAction">{{ 'security.auditLogs.action' | translate }}</label>
+        <app-custom-select
+          id="auditAction"
+          [options]="actionOptions"
+          [(ngModel)]="action"
+          (valueChange)="applySearch()">
+        </app-custom-select>
+      </div>
+
+      <div class="filter-item filter-item-date">
+        <label for="auditFromDate">{{ 'security.auditLogs.fromDate' | translate }}</label>
+        <app-date-picker
+          id="auditFromDate"
+          [(ngModel)]="fromDate"
+          [maxDate]="toDate || null"
+          (valueChange)="applySearch()">
+        </app-date-picker>
+      </div>
+
+      <div class="filter-item filter-item-date">
+        <label for="auditToDate">{{ 'security.auditLogs.toDate' | translate }}</label>
+        <app-date-picker
+          id="auditToDate"
+          [(ngModel)]="toDate"
+          [minDate]="fromDate || null"
+          (valueChange)="applySearch()">
+        </app-date-picker>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="button" (click)="applySearch()">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          {{ 'common.search' | translate }}
+        </button>
+        <button class="btn btn-outline-secondary" type="button" (click)="resetFilter()">
+          <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+          {{ 'common.reset' | translate }}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Data Table Card -->
+  <section class="data-card">
+    <div class="card-toolbar">
+      <span class="toolbar-title">
+        {{ 'security.auditLogs.title' | translate }}
+      </span>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table crud-table table-hover align-middle">
+        <thead>
+          <tr>
+            <th scope="col" class="col-index">{{ 'common.index' | translate }}</th>
+            <th scope="col">{{ 'security.auditLogs.timestamp' | translate }}</th>
+            <th scope="col">{{ 'security.auditLogs.actor' | translate }}</th>
+            <th scope="col" class="col-center">{{ 'security.auditLogs.action' | translate }}</th>
+            <th scope="col">{{ 'security.auditLogs.entity' | translate }}</th>
+            <th scope="col">{{ 'security.auditLogs.changedColumns' | translate }}</th>
+            <th scope="col">{{ 'security.auditLogs.ipAddress' | translate }}</th>
+            <th scope="col" class="col-actions">{{ 'common.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="loading && !hasLoaded">
+            <td colspan="8" class="py-4">
+              <app-loading-spinner></app-loading-spinner>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && errorMessage">
+            <td colspan="8" class="p-0">
+              <div class="table-error-state p-4 text-center">
+                <div class="text-danger mb-2">
+                  <i class="bi bi-exclamation-triangle-fill fs-3" aria-hidden="true"></i>
+                </div>
+                <h5 class="fw-semibold text-dark mb-1">{{ 'common.errors.loadFailed' | translate }}</h5>
+                <p class="text-muted small mb-3">{{ errorMessage | translate }}</p>
+                <button class="btn btn-sm btn-outline-primary" type="button" (click)="loadAuditLogs()">
+                  <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>
+                  {{ 'common.retry' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <ng-container *ngIf="(!loading || hasLoaded) && !errorMessage && logs.length > 0">
+            <tr *ngFor="let item of logs; trackBy: trackByAuditLogId; let i = index">
+              <td class="col-index">{{ (pagination.pageNumber - 1) * pagination.pageSize + i + 1 }}</td>
+              <td class="text-nowrap text-muted">{{ formatLocalDateTime(item.createdAtUtc) }}</td>
+              <td>
+                <div class="audit-user-cell">
+                  <span class="audit-user-badge">
+                    <i class="bi bi-person-badge audit-user-icon" aria-hidden="true"></i>
+                    <span class="audit-user-name">{{ item.actorUsername || ('security.auditLogs.systemActor' | translate) }}</span>
+                  </span>
+                </div>
+              </td>
+              <td class="col-center">
+                <span class="status-badge" [ngClass]="actionBadgeClass(item.action)">
+                  {{ ('security.auditLogs.actions.' + item.action) | translate }}
+                </span>
+              </td>
+              <td>
+                <span class="fw-semibold text-dark">{{ item.entityName }}</span>
+                <code class="ms-1 text-primary">#{{ item.entityId }}</code>
+              </td>
+              <td>
+                <ng-container *ngIf="parseChangedColumns(item) as cols">
+                  <div *ngIf="cols.length > 0" class="changed-cols-wrap">
+                    <span *ngFor="let col of cols | slice: 0:3" class="col-chip">{{ col }}</span>
+                    <span *ngIf="cols.length > 3" class="col-chip col-chip-more">+{{ cols.length - 3 }}</span>
+                  </div>
+                  <span *ngIf="cols.length === 0" class="text-muted">
+                    {{ item.action === 'CREATE' ? ('security.auditLogs.fullSnapshot' | translate) : item.action === 'DELETE' ? ('security.auditLogs.deletedSnapshot' | translate) : '–' }}
+                  </span>
+                </ng-container>
+              </td>
+              <td class="text-nowrap text-muted">
+                <code>{{ item.ipAddress || '–' }}</code>
+              </td>
+              <td class="col-actions">
+                <div class="btn-action-group">
+                  <button
+                    class="btn-action btn-view"
+                    type="button"
+                    [title]="'security.auditLogs.viewDiff' | translate"
+                    [attr.aria-label]="'security.auditLogs.viewDiff' | translate"
+                    (click)="openDetail(item)">
+                    <i class="bi bi-eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+
+          <!-- Empty State: Filtered -->
+          <tr *ngIf="(!loading || hasLoaded) && !errorMessage && logs.length === 0 && isFiltered">
+            <td colspan="8" class="p-0">
+              <app-empty-state
+                [icon]="'bi-search'"
+                [title]="'common.noMatchesFoundTitle'"
+                [message]="'common.noMatchesFoundMessage'"
+                [actionText]="'common.reset'"
+                [actionIcon]="'bi-arrow-counterclockwise'"
+                (actionClick)="resetFilter()">
+              </app-empty-state>
+            </td>
+          </tr>
+
+          <!-- Empty State: No audit logs yet -->
+          <tr *ngIf="(!loading || hasLoaded) && !errorMessage && logs.length === 0 && !isFiltered">
+            <td colspan="8" class="p-0">
+              <app-empty-state
+                [icon]="'bi-clock-history'"
+                [title]="'common.noData'"
+                [message]="'security.auditLogs.empty'">
+              </app-empty-state>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="pagination.totalCount > 0" class="data-card-footer">
+      <app-pagination
+        [currentPage]="pagination.pageNumber"
+        [pageSize]="pagination.pageSize"
+        [totalItems]="pagination.totalCount"
+        (pageChange)="changePage($event)"
+        (pageSizeChange)="changePageSize($event)">
+      </app-pagination>
+    </div>
+  </section>
+</ng-container>
+
+<ng-template #noViewPermission>
+  <section class="data-card">
+    <app-empty-state
+      [icon]="'bi-eye-slash'"
+      [title]="'security.permissions.noViewPermissionTitle'"
+      [message]="'security.permissions.noViewPermissionMessage'">
+    </app-empty-state>
+  </section>
+</ng-template>
+
+<!-- Detail & Diff Modal -->
+<app-modal
+  [isOpen]="isDetailOpen"
+  size="xl"
+  icon="bi-clock-history"
+  [tone]="modalTone(selectedLog?.action)"
+  [titleKey]="'security.auditLogs.detailTitle'"
+  [subtitle]="selectedLog ? (selectedLog.entityName + ' #' + selectedLog.entityId) : ''"
+  [closeOnEscape]="true"
+  (close)="closeDetail()">
+
+  <ng-container *ngIf="selectedLog" modal-body>
+    <div class="audit-info-panel mb-3">
+      <div class="audit-meta-grid">
+        <div>
+          <span class="meta-label">{{ 'security.auditLogs.actor' | translate }}</span>
+          <div class="fw-semibold text-dark">
+            {{ selectedLog.actorUsername || ('security.auditLogs.systemActor' | translate) }}
+            <span *ngIf="selectedLog.actorUserId" class="text-muted small">(ID: {{ selectedLog.actorUserId }})</span>
+          </div>
+        </div>
+        <div>
+          <span class="meta-label">{{ 'security.auditLogs.action' | translate }}</span>
+          <div>
+            <span class="status-badge" [ngClass]="actionBadgeClass(selectedLog.action)">
+              {{ ('security.auditLogs.actions.' + selectedLog.action) | translate }}
+            </span>
+          </div>
+        </div>
+        <div>
+          <span class="meta-label">{{ 'security.auditLogs.timestamp' | translate }}</span>
+          <div class="fw-medium">{{ formatLocalDateTime(selectedLog.createdAtUtc) }}</div>
+        </div>
+        <div>
+          <span class="meta-label">{{ 'security.auditLogs.ipAddress' | translate }}</span>
+          <div><code>{{ selectedLog.ipAddress || '–' }}</code></div>
+        </div>
+        <div *ngIf="selectedLog.traceId" class="meta-span-2">
+          <span class="meta-label">{{ 'security.auditLogs.traceId' | translate }}</span>
+          <div><code class="small text-muted">{{ selectedLog.traceId }}</code></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive diff-table-wrap">
+      <table class="table table-sm crud-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col" class="col-field">{{ 'security.auditLogs.field' | translate }}</th>
+            <th scope="col" class="col-val">{{ 'security.auditLogs.oldValue' | translate }}</th>
+            <th scope="col" class="col-val">{{ 'security.auditLogs.newValue' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of diffRows" [class.diff-row-changed]="row.isChanged">
+            <td class="fw-semibold text-dark">{{ row.field }}</td>
+            <td class="diff-cell diff-old">
+              <code>{{ row.oldValue }}</code>
+            </td>
+            <td class="diff-cell diff-new">
+              <code>{{ row.newValue }}</code>
+            </td>
+          </tr>
+          <tr *ngIf="diffRows.length === 0">
+            <td colspan="3" class="text-center text-muted py-3">
+              {{ 'common.noData' | translate }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+
+  <ng-container modal-footer>
+    <button type="button" class="btn btn-outline-secondary" (click)="closeDetail()">
+      {{ 'common.close' | translate }}
+    </button>
+  </ng-container>
+</app-modal>
