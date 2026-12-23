@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Text;
 using FastEndpoints.Swagger;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
@@ -167,6 +168,13 @@ try
                 .AllowAnyHeader()
                 .AllowAnyMethod()));
 
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+
     builder.Services.ConfigureHttpJsonOptions(options =>
     {
         options.SerializerOptions.Converters.Add(new UtcDateTimeJsonConverter());
@@ -180,6 +188,7 @@ try
 
     var app = builder.Build();
 
+    app.UseForwardedHeaders();
     app.UseMiddleware<GlobalExceptionMiddleware>();
     app.UseSerilogRequestLogging(options =>
     {
@@ -203,7 +212,10 @@ try
         };
     });
 
-    app.UseHttpsRedirection();
+    if (app.Configuration.GetValue<bool>("Http:EnableHttpsRedirection", true))
+    {
+        app.UseHttpsRedirection();
+    }
     app.UseResponseCompression();
     app.UseCors("NetNgStarterSpa");
     app.UseStaticFiles(new StaticFileOptions
@@ -226,7 +238,7 @@ try
         c.Serializer.Options.Converters.Add(new NullableUtcDateTimeJsonConverter());
     });
 
-    if (app.Environment.IsDevelopment())
+    if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Swagger:Enabled"))
     {
         app.UseSwaggerGen();
         app.MapScalarApiReference();

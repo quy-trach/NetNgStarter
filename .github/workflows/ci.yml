@@ -107,3 +107,14 @@ jobs:
               process.exit(1);
             }
           "
+
+  docker-compose:
+    name: Validate Docker Compose
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose.yml configuration
+        run: docker compose --env-file .env.example config -q
