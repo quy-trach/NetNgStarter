@@ -49,4 +49,6 @@ public partial class AppUser
     public virtual ICollection<UserRole> UserRoleAssignedByUsers { get; set; } = new List<UserRole>();
 
     public virtual ICollection<UserFunctionPermission> UserFunctionPermissions { get; set; } = new List<UserFunctionPermission>();
+
+    public virtual ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
 }

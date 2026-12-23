@@ -3,13 +3,19 @@ using NetNgStarter.Application.Accounts.Services;
 
 namespace NetNgStarter.Application.Accounts.Commands;
 
-public sealed record LoginCommand(string Username, string Password)
+public sealed record LoginCommand(
+    string Username,
+    string Password,
+    string? IpAddress = null,
+    string? UserAgent = null)
     : IRequest<LoginResponse?>;
 
 public sealed class LoginHandler(
     IAccountAuthenticationStore accountStore,
     IPasswordHashService passwordHashService,
-    IAccessTokenService accessTokenService)
+    IAccessTokenService accessTokenService,
+    IRefreshTokenService refreshTokenService,
+    IRefreshTokenStore refreshTokenStore)
     : IRequestHandler<LoginCommand, LoginResponse?>
 {
     public async Task<LoginResponse?> Handle(
@@ -27,14 +33,29 @@ public sealed class LoginHandler(
             return null;
         }
 
-        var token = accessTokenService.Create(
+        var accessToken = accessTokenService.Create(
             account.AppUserId,
             account.Username,
             account.DisplayName);
 
+        var rawRefreshToken = refreshTokenService.GenerateRawToken();
+        var refreshTokenHash = refreshTokenService.ComputeHash(rawRefreshToken);
+        var refreshTokenExpiresAtUtc = DateTime.UtcNow.Add(refreshTokenService.Lifetime);
+
+        await refreshTokenStore.StoreAsync(
+            account.AppUserId,
+            refreshTokenHash,
+            Guid.NewGuid(),
+            refreshTokenExpiresAtUtc,
+            request.IpAddress,
+            request.UserAgent,
+            cancellationToken);
+
         return new LoginResponse(
-            token.AccessToken,
-            token.ExpiresAtUtc,
+            accessToken.AccessToken,
+            accessToken.ExpiresAtUtc,
+            rawRefreshToken,
+            refreshTokenExpiresAtUtc,
             account.Username,
             account.DisplayName);
     }
