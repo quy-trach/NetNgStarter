@@ -12,6 +12,7 @@
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
   <a href="https://getbootstrap.com/"><img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap 5" /></a>
   <a href="https://www.microsoft.com/sql-server"><img src="https://img.shields.io/badge/SQL%20Server-EF%20Core%2010-CC292B?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" /></a>
+  <a href="docker-compose.yml"><img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker Compose" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0EA5E9?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
@@ -27,7 +28,7 @@
   - **2.2 Function Catalog**: Hierarchical bilingual (`NameVi` / `NameEn`) module & feature catalog that dynamically renders the Angular sidebar navigation.
   - **2.3 Audit Logs**: Automatic EF Core `SaveChangesInterceptor` tracking `CREATE` / `UPDATE` / `DELETE` changes, actor, IP, `TraceId`, and sensitive-field redaction, paired with a paginated diff viewer UI.
 - **EF Core Code-First Migration & Auto-Seeder**: Point to any empty SQL Server database and run the API—it automatically migrates the **7 core tables** (`AppUsers`, `Roles`, `UserRoles`, `Functions`, `UserFunctionPermissions`, `RefreshTokens`, `AuditLogs`) and seeds default roles, navigation items, and the initial `admin` account.
-- **Automated CI Verification**: GitHub Actions workflow validating .NET 10 Release build, EF Core migration consistency, Angular 19 TypeScript/production build, and VI/EN i18n key parity on every push and PR.
+- **Automated CI & One-Command Docker Stack**: GitHub Actions CI verifying .NET 10 Release build, EF Core migration consistency, Angular 19 build, and VI/EN i18n parity, plus multi-stage Dockerfiles + `docker-compose.yml` (SQL Server 2022 + .NET 10 API + Nginx Angular SPA).
 - **Shared Platform Utilities**:
   - **Excel & PDF Export Engine** (`Aspose.Cells` Smart Markers + Background Warm-up + RAM Template Cache + `SemaphoreSlim` concurrency guard).
   - **Auto-WebP Media Upload** (`IStorageService` / `LocalStorageService` with file-signature validation, EXIF rotation, resize `≤ 1600px`, WebP compression via `SkiaSharp`).
@@ -75,17 +76,22 @@
 
 ```text
 NetNgStarter/
-├── .github/workflows/ci.yml               # GitHub Actions CI (.NET 10 + Angular 19 + i18n check)
+├── .github/workflows/ci.yml               # GitHub Actions CI (.NET 10 + Angular 19 + Compose check)
 ├── .config/dotnet-tools.json              # Local dotnet-ef CLI manifest
+├── docker-compose.yml                     # Full-stack containers (SQL Server + API + Nginx Web)
+├── .env.example                           # Environment template for Docker deployment
 ├── NetNgStarter.slnx
 ├── LICENSE
 ├── NetNgStarter.API/
+│   ├── Dockerfile                         # Multi-stage .NET 10 API image
 │   ├── NetNgStarter.Domain/               # Core Entities (AppUser, Role, UserRole, Function, RefreshToken, AuditLog)
 │   ├── NetNgStarter.Application/          # CQRS Commands/Queries, Auth, 2-Security, ExcelUtility, AsposeUtility
 │   ├── NetNgStarter.Infrastructure/       # NetNgStarterDbContext, EF Migrations, AuditInterceptor, Seeder, Cache, Storage
 │   └── NetNgStarter.Api/                  # FastEndpoints, Serilog, HealthCheck, GlobalExceptionMiddleware, JWT, Swagger
 │
 ├── NetNgStarter.SPA/
+│   ├── Dockerfile                         # Multi-stage Angular 19 + Nginx reverse-proxy image
+│   ├── nginx.conf                         # SPA routing fallback, gzip, cache & /api + /uploads proxy
 │   ├── src/environments/                  # environment.ts (dev) & environment.prod.ts (prod fileReplacements)
 │   ├── src/app/core/                      # Auth + Silent Refresh, Guards, Interceptors, CacheService, 2-Security
 │   ├── src/app/features/
@@ -104,12 +110,27 @@ NetNgStarter/
 
 ## 🚀 Quick Start
 
-### Prerequisites
+### Option A — Run Full Stack with Docker (1 Command)
+Prerequisites: [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine + Compose v2 (`>= 2 GB RAM` recommended for SQL Server 2022).
+
+```bash
+cp .env.example .env
+# Edit .env to set strong MSSQL_SA_PASSWORD and JWT_SIGNING_KEY (>= 32 chars)
+docker compose up -d --build
+```
+
+Open `http://localhost:8080/` and sign in with the seeded default administrator account (`admin` / `Admin@123`). Nginx serves the Angular SPA and reverse-proxies `/api` and `/uploads` to the .NET API container automatically.
+
+---
+
+### Option B — Local Development
+
+#### Prerequisites
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 - [Node.js](https://nodejs.org/) (v20.x or v22.x LTS)
 - [Microsoft SQL Server](https://www.microsoft.com/sql-server)
 
-### 1. Run Backend (`NetNgStarter.API`)
+#### 1. Run Backend (`NetNgStarter.API`)
 1. Copy `NetNgStarter.API/NetNgStarter.Api/appsettings.example.json` to `appsettings.json` (gitignored) and update your SQL Server connection string (`Database=NetNgStarterDb`).
 2. Start the API (automatically creates & migrates `NetNgStarterDb` and seeds the default admin on first run):
    ```powershell
@@ -119,7 +140,7 @@ NetNgStarter/
    - **Scalar Docs**: `http://localhost:5161/scalar`
    - **Health Check**: `http://localhost:5161/health`
 
-### 2. Run Frontend (`NetNgStarter.SPA`)
+#### 2. Run Frontend (`NetNgStarter.SPA`)
 ```powershell
 cd NetNgStarter.SPA
 npm install
