@@ -43,3 +43,9 @@ dist/
 # Local ad-hoc SQL scripts & commercial license files
 *.sql
 *.lic
+
+# Local AI assistant instructions
+GEMINI.md
+CLAUDE.md
+.cursorrules
+.agent/
