@@ -5,12 +5,14 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/quy-trach/NetNgStarter/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/quy-trach/NetNgStarter/ci.yml?branch=develop&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%20Build" alt="CI Build" /></a>
   <a href="https://dotnet.microsoft.com/"><img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10" /></a>
   <a href="https://fast-endpoints.com/"><img src="https://img.shields.io/badge/FastEndpoints-REPR%20Pattern-00A98F?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastEndpoints" /></a>
   <a href="https://angular.dev/"><img src="https://img.shields.io/badge/Angular-19.0-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular 19" /></a>
   <a href="https://www.typescriptlang.org/"><img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" /></a>
   <a href="https://getbootstrap.com/"><img src="https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white" alt="Bootstrap 5" /></a>
   <a href="https://www.microsoft.com/sql-server"><img src="https://img.shields.io/badge/SQL%20Server-EF%20Core%2010-CC292B?style=for-the-badge&logo=microsoftsqlserver&logoColor=white" alt="SQL Server" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0EA5E9?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
 ---
@@ -19,11 +21,13 @@
 
 **NetNgStarter** is a clean, reusable full-stack starter template extracted for launching new enterprise web applications in minutes instead of weeks. It ships with the complete core foundation every business application requires—without any domain-specific bloat:
 
-- **JWT Bearer Authentication** with PBKDF2 password hashing, login rate limiting, active-user checks, and graceful `401` session expiration handling.
+- **JWT Bearer + Rotating Refresh Tokens**: PBKDF2 password hashing, login rate limiting, SHA-256 hashed refresh tokens with family-based replay/reuse detection (`/auth/refresh`, `/auth/logout`, `/auth/revoke-all`), active-user checks, and single-flight Angular silent auto-refresh on `401`.
 - **Dynamic Database-Driven RBAC (`2-Security`)**:
   - **2.1 Account Management**: User CRUD, password reset, multi-role assignment, granular **6-action permission matrix** (`VIEW`, `CREATE`, `UPDATE`, `DELETE`, `EXPORT_EXCEL`, `EXPORT_PDF`), self-lockout safeguards, and last-admin protection.
   - **2.2 Function Catalog**: Hierarchical bilingual (`NameVi` / `NameEn`) module & feature catalog that dynamically renders the Angular sidebar navigation.
-- **EF Core Code-First Migration & Auto-Seeder**: Point to any empty SQL Server database and run the API—it automatically migrates the **5 core tables** (`AppUsers`, `Roles`, `UserRoles`, `Functions`, `UserFunctionPermissions`) and seeds default roles, navigation items, and the initial `admin` account.
+  - **2.3 Audit Logs**: Automatic EF Core `SaveChangesInterceptor` tracking `CREATE` / `UPDATE` / `DELETE` changes, actor, IP, `TraceId`, and sensitive-field redaction, paired with a paginated diff viewer UI.
+- **EF Core Code-First Migration & Auto-Seeder**: Point to any empty SQL Server database and run the API—it automatically migrates the **7 core tables** (`AppUsers`, `Roles`, `UserRoles`, `Functions`, `UserFunctionPermissions`, `RefreshTokens`, `AuditLogs`) and seeds default roles, navigation items, and the initial `admin` account.
+- **Automated CI Verification**: GitHub Actions workflow validating .NET 10 Release build, EF Core migration consistency, Angular 19 TypeScript/production build, and VI/EN i18n key parity on every push and PR.
 - **Shared Platform Utilities**:
   - **Excel & PDF Export Engine** (`Aspose.Cells` Smart Markers + Background Warm-up + RAM Template Cache + `SemaphoreSlim` concurrency guard).
   - **Auto-WebP Media Upload** (`IStorageService` / `LocalStorageService` with file-signature validation, EXIF rotation, resize `≤ 1600px`, WebP compression via `SkiaSharp`).
@@ -71,21 +75,23 @@
 
 ```text
 NetNgStarter/
-├── NetNgStarter.slnx
+├── .github/workflows/ci.yml               # GitHub Actions CI (.NET 10 + Angular 19 + i18n check)
 ├── .config/dotnet-tools.json              # Local dotnet-ef CLI manifest
+├── NetNgStarter.slnx
+├── LICENSE
 ├── NetNgStarter.API/
-│   ├── NetNgStarter.Domain/               # 5 Core Entities (AppUser, Role, UserRole, Function, UserFunctionPermission)
+│   ├── NetNgStarter.Domain/               # Core Entities (AppUser, Role, UserRole, Function, RefreshToken, AuditLog)
 │   ├── NetNgStarter.Application/          # CQRS Commands/Queries, Auth, 2-Security, ExcelUtility, AsposeUtility
-│   ├── NetNgStarter.Infrastructure/       # NetNgStarterDbContext, EF Migrations, DatabaseSeeder, SecurityCache, LocalStorage
+│   ├── NetNgStarter.Infrastructure/       # NetNgStarterDbContext, EF Migrations, AuditInterceptor, Seeder, Cache, Storage
 │   └── NetNgStarter.Api/                  # FastEndpoints, Serilog, HealthCheck, GlobalExceptionMiddleware, JWT, Swagger
 │
 ├── NetNgStarter.SPA/
 │   ├── src/environments/                  # environment.ts (dev) & environment.prod.ts (prod fileReplacements)
-│   ├── src/app/core/                      # Auth, Guards, Interceptors, CacheService, CommonService, MediaService, 2-Security
+│   ├── src/app/core/                      # Auth + Silent Refresh, Guards, Interceptors, CacheService, 2-Security
 │   ├── src/app/features/
 │   │   ├── auth/                          # Login page with bilingual toggle
 │   │   ├── 1-home/                        # Minimalist starter Home workspace
-│   │   ├── 2-security/                    # 2.1 Accounts (+ Authorize Form) & 2.2 Functions
+│   │   ├── 2-security/                    # 2.1 Accounts, 2.2 Functions, 2.3 Audit Logs
 │   │   └── _template_crud/                # Reference CRUD module template
 │   ├── src/app/shared/                    # 11 Reusable UI Components, *hasPermission, crud-patterns.scss
 │   └── src/assets/i18n/                   # Synchronized VI/EN dictionaries (vi.json, en.json)
