@@ -196,7 +196,11 @@
         "loadAuthorizationsFailed": "Không thể tải danh sách phân quyền của tài khoản.",
         "cannotChangeRolesSelf": "Bạn không thể tự thay đổi vai trò của chính mình.",
         "cannotDeauthorizeSelfSecurity": "Không thể tự gỡ bỏ quyền truy cập module Bảo mật của chính mình.",
+        "cannotDeauthorizeAdminSecurity": "Tài khoản Quản trị hệ thống luôn được khóa quyền module Bảo mật. Hãy hạ vai trò sang Người dùng chuẩn trước khi giới hạn quyền.",
         "cannotRemoveLastAdminSecurity": "Không thể gỡ bỏ quyền truy cập module Bảo mật của quản trị viên cuối cùng trong hệ thống.",
+        "cannotRemoveSelfAdminActions": "Không thể tự gỡ bỏ các quyền thao tác cốt lõi (Xem, Thêm, Sửa, Xóa) của chính mình.",
+        "cannotRemoveAdminActions": "Tài khoản Quản trị hệ thống luôn được khóa 4 quyền cốt lõi (Xem, Thêm, Sửa, Xóa). Hãy hạ vai trò sang Người dùng chuẩn trước khi giới hạn quyền.",
+        "cannotRemoveLastAdminActions": "Không thể gỡ bỏ các quyền thao tác cốt lõi (Xem, Thêm, Sửa, Xóa) của quản trị viên cuối cùng trong hệ thống.",
         "notFound": "Không tìm thấy tài khoản yêu cầu.",
         "concurrencyConflict": "Tài khoản vừa được cập nhật bởi yêu cầu khác. Vui lòng tải lại và thử lại."
       },
@@ -225,7 +229,10 @@
       "allowAccess": "Cho phép truy cập",
       "cannotChangeRolesSelf": "Bạn không thể tự thay đổi vai trò của chính mình.",
       "locked": "Khóa cố định",
-      "selfSecurityLocked": "Quyền quản trị bảo mật được khóa cố định đối với tài khoản của chính bạn."
+      "selfSecurityLocked": "Quyền quản trị bảo mật được khóa cố định đối với tài khoản của chính bạn.",
+      "adminSecurityLocked": "Quyền quản trị bảo mật được khóa cố định cho mọi tài khoản Quản trị hệ thống. Hạ vai trò xuống Người dùng chuẩn để giới hạn.",
+      "selfActionsLocked": "4 quyền thao tác cốt lõi (Xem, Thêm, Sửa, Xóa) được khóa cố định đối với tài khoản quản trị của chính bạn.",
+      "adminActionsLocked": "4 quyền thao tác cốt lõi (Xem, Thêm, Sửa, Xóa) được khóa cố định cho mọi tài khoản Quản trị hệ thống. Hạ vai trò xuống Người dùng chuẩn để giới hạn."
     },
     "2_1_accounts": {
       "title": "Danh sách tài khoản",
