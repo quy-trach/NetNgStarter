@@ -196,7 +196,11 @@
         "loadAuthorizationsFailed": "Could not load function permissions for this account.",
         "cannotChangeRolesSelf": "You cannot change roles for your own account.",
         "cannotDeauthorizeSelfSecurity": "You cannot remove Security module permissions from your own account.",
+        "cannotDeauthorizeAdminSecurity": "Security module permissions are locked for System Administrator accounts. Demote to Standard User first to restrict access.",
         "cannotRemoveLastAdminSecurity": "Cannot remove Security module permissions from the last active administrator.",
+        "cannotRemoveSelfAdminActions": "You cannot remove core action permissions (View, Create, Update, Delete) from your own account.",
+        "cannotRemoveAdminActions": "Core action permissions (View, Create, Update, Delete) are locked for System Administrator accounts. Demote to Standard User first to restrict actions.",
+        "cannotRemoveLastAdminActions": "Cannot remove core action permissions (View, Create, Update, Delete) from the last active administrator.",
         "notFound": "The requested account was not found.",
         "concurrencyConflict": "The account was updated by another request. Please reload and try again."
       },
@@ -225,7 +229,10 @@
       "allowAccess": "Allow access",
       "cannotChangeRolesSelf": "You cannot change roles for your own account.",
       "locked": "Locked",
-      "selfSecurityLocked": "Security management permissions are locked for your own account."
+      "selfSecurityLocked": "Security management permissions are locked for your own account.",
+      "adminSecurityLocked": "Security management permissions are locked for all System Administrator accounts. Demote role to Standard User first to restrict.",
+      "selfActionsLocked": "Core administrative actions (View, Create, Update, Delete) are locked for your own account.",
+      "adminActionsLocked": "Core administrative actions (View, Create, Update, Delete) are locked for all System Administrator accounts. Demote role to Standard User first to restrict."
     },
     "2_1_accounts": {
       "title": "Account list",

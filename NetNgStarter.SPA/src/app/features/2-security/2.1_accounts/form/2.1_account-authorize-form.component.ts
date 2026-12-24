@@ -27,6 +27,13 @@ export interface ActionPermissionOption {
   icon: string;
 }
 
+const CORE_ADMIN_ACTIONS: ReadonlySet<PermissionActionType> = new Set([
+  'VIEW',
+  'CREATE',
+  'UPDATE',
+  'DELETE',
+]);
+
 const ACTION_OPTIONS: ActionPermissionOption[] = [
   {
     code: 'VIEW',
@@ -142,8 +149,32 @@ export class AccountAuthorizeFormComponent extends InjectBase implements OnInit 
     });
   }
 
+  get isAdminProtected(): boolean {
+    return this.isSelf || Boolean(this.data?.isSystemAdmin);
+  }
+
   isSecurityLocked(module: UserModulePermissionNode): boolean {
-    return this.isSelf && module.functionCode === 'SECURITY';
+    return this.isAdminProtected && module.functionCode === 'SECURITY';
+  }
+
+  isActionLocked(code: PermissionActionType): boolean {
+    return this.isAdminProtected && CORE_ADMIN_ACTIONS.has(code);
+  }
+
+  get securityLockTooltipKey(): string {
+    return this.isSelf
+      ? 'security.accounts.selfSecurityLocked'
+      : 'security.accounts.adminSecurityLocked';
+  }
+
+  get actionsLockTooltipKey(): string {
+    return this.isSelf
+      ? 'security.accounts.selfActionsLocked'
+      : 'security.accounts.adminActionsLocked';
+  }
+
+  get canClearActions(): boolean {
+    return this.selectedActions.some((code) => !this.isActionLocked(code));
   }
 
   @HostListener('document:click', ['$event'])
@@ -211,6 +242,9 @@ export class AccountAuthorizeFormComponent extends InjectBase implements OnInit 
   toggleOption(code: PermissionActionType, event: Event): void {
     event.stopPropagation();
     if (this.isSelected(code)) {
+      if (this.isActionLocked(code)) {
+        return;
+      }
       this.selectedActions = this.selectedActions.filter((c) => c !== code);
     } else {
       this.selectedActions = [...this.selectedActions, code];
@@ -219,6 +253,9 @@ export class AccountAuthorizeFormComponent extends InjectBase implements OnInit 
 
   removeAction(code: PermissionActionType, event: Event): void {
     event.stopPropagation();
+    if (this.isActionLocked(code)) {
+      return;
+    }
     this.selectedActions = this.selectedActions.filter((c) => c !== code);
   }
 
@@ -229,6 +266,10 @@ export class AccountAuthorizeFormComponent extends InjectBase implements OnInit 
 
   clearAll(event?: Event): void {
     event?.stopPropagation();
+    if (this.isAdminProtected) {
+      this.selectedActions = this.selectedActions.filter((code) => CORE_ADMIN_ACTIONS.has(code));
+      return;
+    }
     this.selectedActions = [];
   }
 
@@ -357,7 +398,13 @@ export class AccountAuthorizeFormComponent extends InjectBase implements OnInit 
   save(): void {
     if (!this.data || !this.accountId || this.saving) return;
 
-    if (this.isSelf) {
+    if (this.isAdminProtected) {
+      for (const requiredAction of CORE_ADMIN_ACTIONS) {
+        if (!this.selectedActions.includes(requiredAction)) {
+          this.selectedActions = [...this.selectedActions, requiredAction];
+        }
+      }
+
       const securityMod = this.data.modules.find((m) => m.functionCode === 'SECURITY');
       if (securityMod) {
         securityMod.canView = true;
@@ -399,6 +446,12 @@ export class AccountAuthorizeFormComponent extends InjectBase implements OnInit 
           this.cancel();
         },
         error: (err: HttpErrorResponse) => {
+          const backendKey = err.error?.message;
+          if (typeof backendKey === 'string' && backendKey.startsWith('security.')) {
+            this.errorMessage = backendKey;
+            this.toast.error(backendKey);
+            return;
+          }
           this.errorMessage = this.toast.handleHttpError(
             err,
             {},

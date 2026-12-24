@@ -243,6 +243,11 @@
     }
   }
 
+  &.locked {
+    cursor: not-allowed;
+    opacity: 0.85;
+  }
+
   .ng-option-remove {
     display: inline-flex;
     align-items: center;

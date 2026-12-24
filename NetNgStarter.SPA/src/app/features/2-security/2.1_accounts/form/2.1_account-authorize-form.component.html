@@ -115,7 +115,8 @@
               <!-- Selected Permission Tags (ng-value) -->
               <span
                 *ngFor="let actionCode of selectedActions"
-                class="ng-value">
+                class="ng-value"
+                [class.ng-value-locked]="isActionLocked(actionCode)">
                 <i
                   *ngIf="getOptionByCode(actionCode) as opt"
                   class="bi me-1"
@@ -125,7 +126,14 @@
                 <span class="ng-value-label">
                   {{ ('security.permissions.actions.' + actionCode) | translate }}
                 </span>
+                <i
+                  *ngIf="isActionLocked(actionCode)"
+                  class="bi bi-lock-fill ms-1 text-muted small"
+                  [title]="actionsLockTooltipKey | translate"
+                  aria-hidden="true">
+                </i>
                 <button
+                  *ngIf="!isActionLocked(actionCode)"
                   type="button"
                   class="ng-value-icon"
                   [title]="'common.delete' | translate"
@@ -147,7 +155,7 @@
             <!-- Clear all & Dropdown Arrow -->
             <div class="ng-actions">
               <button
-                *ngIf="selectedActions.length > 0"
+                *ngIf="canClearActions"
                 type="button"
                 class="ng-clear-wrapper"
                 [title]="'security.permissions.untoggleAll' | translate"
@@ -177,7 +185,7 @@
               <button
                 type="button"
                 class="ng-quick-btn"
-                [disabled]="selectedActions.length === 0"
+                [disabled]="!canClearActions"
                 (click)="clearAll($event)">
                 <i class="bi bi-x-circle me-1" aria-hidden="true"></i>
                 {{ 'security.permissions.untoggleAll' | translate }}
@@ -191,15 +199,22 @@
                 class="ng-option"
                 role="option"
                 [class.selected]="isSelected(opt.code)"
+                [class.locked]="isActionLocked(opt.code)"
                 [attr.aria-selected]="isSelected(opt.code)"
-                [title]="opt.descKey | translate"
+                [attr.aria-disabled]="isActionLocked(opt.code)"
+                [title]="isActionLocked(opt.code) ? (actionsLockTooltipKey | translate) : (opt.descKey | translate)"
                 (click)="toggleOption(opt.code, $event)">
                 <i class="bi" [ngClass]="opt.icon" aria-hidden="true"></i>
                 <span class="ng-option-label">
                   {{ ('security.permissions.actions.' + opt.code) | translate }}
                 </span>
+                <i
+                  *ngIf="isSelected(opt.code) && isActionLocked(opt.code)"
+                  class="bi bi-lock-fill ms-1 text-muted small"
+                  aria-hidden="true">
+                </i>
                 <button
-                  *ngIf="isSelected(opt.code)"
+                  *ngIf="isSelected(opt.code) && !isActionLocked(opt.code)"
                   type="button"
                   class="ng-option-remove"
                   [title]="'common.delete' | translate"
@@ -294,7 +309,7 @@
               <span
                 *ngIf="isSecurityLocked(module)"
                 class="status-badge status-warning ms-1 py-0 px-2"
-                [title]="'security.accounts.selfSecurityLocked' | translate">
+                [title]="securityLockTooltipKey | translate">
                 <i class="bi bi-lock-fill me-1" aria-hidden="true"></i>
                 {{ 'security.accounts.locked' | translate }}
               </span>
@@ -321,7 +336,7 @@
                 <i
                   *ngIf="isSecurityLocked(module)"
                   class="bi bi-lock-fill text-muted ms-auto small"
-                  [title]="'security.accounts.selfSecurityLocked' | translate">
+                  [title]="securityLockTooltipKey | translate">
                 </i>
               </label>
             </div>
