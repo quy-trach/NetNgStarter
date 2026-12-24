@@ -58,3 +58,22 @@ Reuse shared UI primitives rather than duplicating markup or using unstyled nati
 - Generate Excel/PDF downloads through `ExcelUtility.DownloadExcel(...)` with `ConfigDownload` (backed by in-memory template caching and a `SemaphoreSlim` concurrency guard).
 - Gate export endpoints and buttons using `EXPORT_EXCEL` / `EXPORT_PDF` permissions.
 - Never commit commercial license files (`*.lic`), runtime logs (`Logs/`), uploaded media (`wwwroot/uploads/*`), or local secrets (`appsettings.json`, `.env`, `*.sql`).
+
+---
+
+## 4. Git Workflow, Versioning & Release Policy
+
+### Branching
+- Always branch feature/fix/perf/docs work from `develop` (`feat/*`, `fix/*`, `perf/*`, `chore/*`, `docs/*`) and merge back into `develop` via `--no-ff`.
+- Keep `main` strictly for verified, user-approved releases. Do not merge every individual commit directly to `main`.
+
+### Semantic Versioning (`vMAJOR.MINOR.PATCH`)
+- **MAJOR (`vX.0.0`)**: Breaking architectural, API, or schema changes.
+- **MINOR (`v1.X.0`)**: Release milestone aggregating one or more `feat:` additions from `develop`.
+- **PATCH (`v1.X.Y`)**: Urgent hotfix, bug fix, security hardening, or performance release between minor milestones.
+- **No Tag**: Pure documentation, formatting, or internal refactoring changes (`docs:`, `style:`, `refactor:`) remain on `develop` until the next scheduled release.
+
+### Release Checklist
+1. Update `CHANGELOG.md` (move items from `[Unreleased]` under the new version heading).
+2. Merge `develop` into `main` (`--no-ff`) and create an annotated Git tag `vX.Y.Z` only upon explicit release approval.
+3. Push `main --follow-tags` and publish the matching GitHub Release using the `CHANGELOG.md` notes.
