@@ -1,0 +1,86 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Quy Doan (quy-trach)",
+  "classifications": [
+    "Web",
+    "WebAPI",
+    "Angular",
+    "Clean Architecture",
+    "Starter Kit"
+  ],
+  "identity": "NetNgStarter.Template",
+  "name": "NetNgStarter (.NET 10 + Angular 19 Enterprise Starter Kit)",
+  "shortName": "netng",
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "sourceName": "NetNgStarter",
+  "preferNameDirectory": true,
+  "guids": [
+    "8c7f2d14-9b3a-4e82-a5c1-7d9e4f2a6b83"
+  ],
+  "symbols": {
+    "nameKebab": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "kebabCase",
+      "replaces": "net-ng-starter"
+    },
+    "nameLower": {
+      "type": "derived",
+      "valueSource": "name",
+      "valueTransform": "lowerCaseInvariant",
+      "replaces": "netngstarter"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "exclude": [
+            ".git/**",
+            ".vs/**",
+            ".vscode/**",
+            ".template.config/**",
+            ".env",
+            "GEMINI.md",
+            "CLAUDE.md",
+            ".cursorrules",
+            ".agent/**",
+            "**/bin/**",
+            "**/obj/**",
+            "**/node_modules/**",
+            "**/.angular/**",
+            "**/dist/**",
+            "**/Logs/**",
+            "**/wwwroot/uploads/**",
+            "**/appsettings.json",
+            "**/*.lic",
+            "**/*.user",
+            "**/*.suo",
+            "docs/screenshots/**"
+          ]
+        },
+        {
+          "copyOnly": [
+            "**/*.png",
+            "**/*.jpg",
+            "**/*.jpeg",
+            "**/*.webp",
+            "**/*.ico",
+            "**/*.svg",
+            "**/*.woff",
+            "**/*.woff2",
+            "**/*.ttf",
+            "**/*.eot",
+            "**/*.xlsx",
+            "**/*.xls",
+            "**/*.pdf",
+            "**/*.pfx"
+          ]
+        }
+      ]
+    }
+  ]
+}

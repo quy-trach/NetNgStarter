@@ -85,6 +85,7 @@
 
 ```text
 NetNgStarter/
+├── .template.config/template.json         # `dotnet new netng` template definition (auto-renames everything)
 ├── .github/workflows/ci.yml               # GitHub Actions CI (.NET 10 + xUnit + Angular 19 + Compose check)
 ├── .config/dotnet-tools.json              # Local dotnet-ef CLI manifest
 ├── docker-compose.yml                     # Full-stack containers (SQL Server + API + Nginx Web)
@@ -122,7 +123,21 @@ NetNgStarter/
 
 ## 🚀 Quick Start
 
-### Option A — Run Full Stack with Docker (1 Command)
+### Option A — Scaffold a New Project with `dotnet new` (Recommended)
+Install this repository once as a local .NET template, then generate new projects with every namespace, solution, project, Docker service, Angular workspace, and `UserSecretsId` renamed automatically:
+
+```bash
+git clone https://github.com/quy-trach/NetNgStarter.git
+dotnet new install ./NetNgStarter
+
+# Generate your new project anywhere (automatically renames NetNgStarter -> MyCompanyApp)
+dotnet new netng -n MyCompanyApp
+cd MyCompanyApp
+```
+
+---
+
+### Option B — Run Full Stack with Docker (1 Command)
 Prerequisites: [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine + Compose v2 (`>= 2 GB RAM` recommended for SQL Server 2022).
 
 ```bash
@@ -135,7 +150,7 @@ Open `http://localhost:8080/` and sign in as `admin` using the `SEED_ADMIN_PASSW
 
 ---
 
-### Option B — Local Development
+### Option C — Local Development
 
 #### Prerequisites
 - [.NET 10.0 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
