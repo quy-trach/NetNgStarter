@@ -28,3 +28,4 @@ Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete Clean Archite
   - Never hardcode `/api/` inside feature services—`apiBaseUrl` already resolves the API root.
 - **Security & Git Hygiene**:
   - Never commit secrets or runtime files: `appsettings.json`, `.env`, `*.lic`, `*.sql`, `Logs/`, `wwwroot/uploads/*`.
+  - Follow the branching, SemVer (`vMAJOR.MINOR.PATCH`), and `CHANGELOG.md` release checklist in `docs/ARCHITECTURE.md`; never create Git tags automatically without explicit release approval.
