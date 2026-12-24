@@ -86,14 +86,14 @@
     <!-- VIEW 1: DAYS GRID (7 columns Monday -> Sunday) -->
     <ng-container *ngIf="viewMode === 'days'">
       <div class="dp-weekdays">
-        <span *ngFor="let wk of weekdayKeys" class="dp-weekday">
+        <span *ngFor="let wk of weekdayKeys; trackBy: trackByValue" class="dp-weekday">
           {{ ('datePicker.weekdays.' + wk) | translate }}
         </span>
       </div>
 
       <div class="dp-days-grid">
         <button
-          *ngFor="let cell of calendarCells"
+          *ngFor="let cell of calendarCells; trackBy: trackByIndex"
           type="button"
           class="dp-day-cell"
           [class.is-outside]="!cell.isCurrentMonth"
@@ -110,7 +110,7 @@
     <!-- VIEW 2: MONTHS GRID (4x3) -->
     <div *ngIf="viewMode === 'months'" class="dp-picker-grid">
       <button
-        *ngFor="let m of monthNumbers"
+        *ngFor="let m of monthNumbers; trackBy: trackByValue"
         type="button"
         class="dp-picker-cell"
         [class.is-selected]="m === viewMonth"
@@ -122,7 +122,7 @@
     <!-- VIEW 3: YEARS GRID (4x3) -->
     <div *ngIf="viewMode === 'years'" class="dp-picker-grid">
       <button
-        *ngFor="let y of yearRangeList"
+        *ngFor="let y of yearRangeList; trackBy: trackByIndex"
         type="button"
         class="dp-picker-cell"
         [class.is-selected]="y === viewYear"

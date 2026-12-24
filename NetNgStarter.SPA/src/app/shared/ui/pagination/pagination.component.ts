@@ -1,12 +1,25 @@
-import { Component, ElementRef, EventEmitter, HostListener, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  Renderer2,
+  SimpleChanges,
+} from '@angular/core';
 
 @Component({
   selector: 'app-pagination',
   templateUrl: './pagination.component.html',
   styleUrl: './pagination.component.scss',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PaginationComponent {
+export class PaginationComponent implements OnChanges, OnDestroy {
   @Input() currentPage = 1;
   @Input() pageSize = 10;
   @Input() totalItems = 0;
@@ -16,28 +29,33 @@ export class PaginationComponent {
   readonly pageSizeOptions = [10, 25, 50, 100];
   isDropdownOpen = false;
 
-  constructor(private readonly elementRef: ElementRef) {}
+  totalPages = 1;
+  pages: number[] = [1];
+  firstItem = 0;
+  lastItem = 0;
 
-  get totalPages(): number {
-    return Math.max(1, Math.ceil(this.totalItems / this.pageSize));
+  private unlistenDocumentClick: (() => void) | null = null;
+
+  constructor(
+    private readonly elementRef: ElementRef<HTMLElement>,
+    private readonly renderer: Renderer2,
+    private readonly cdr: ChangeDetectorRef,
+  ) {
+    this.recompute();
   }
 
-  get pages(): number[] {
-    const totalPages = this.totalPages;
-    if (totalPages <= 1) {
-      return [1];
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['currentPage'] || changes['pageSize'] || changes['totalItems']) {
+      this.recompute();
     }
-    const start = Math.max(1, Math.min(this.currentPage - 2, totalPages - 4));
-    const end = Math.min(totalPages, start + 4);
-    return Array.from({ length: end - start + 1 }, (_, index) => start + index);
   }
 
-  get firstItem(): number {
-    return this.totalItems === 0 ? 0 : (this.currentPage - 1) * this.pageSize + 1;
+  ngOnDestroy(): void {
+    this.detachClickListener();
   }
 
-  get lastItem(): number {
-    return Math.min(this.currentPage * this.pageSize, this.totalItems);
+  trackByValue(_index: number, value: number): number {
+    return value;
   }
 
   goToPage(page: number): void {
@@ -48,20 +66,58 @@ export class PaginationComponent {
   }
 
   toggleDropdown(): void {
-    this.isDropdownOpen = !this.isDropdownOpen;
+    if (this.isDropdownOpen) {
+      this.closeDropdown();
+    } else {
+      this.isDropdownOpen = true;
+      this.attachClickListener();
+    }
   }
 
   selectPageSize(size: number): void {
-    this.isDropdownOpen = false;
+    this.closeDropdown();
     if (size !== this.pageSize) {
       this.pageSizeChange.emit(size);
     }
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.elementRef.nativeElement.contains(event.target)) {
-      this.isDropdownOpen = false;
+  private closeDropdown(): void {
+    if (!this.isDropdownOpen) return;
+    this.isDropdownOpen = false;
+    this.detachClickListener();
+    this.cdr.markForCheck();
+  }
+
+  private recompute(): void {
+    const safePageSize = Math.max(1, this.pageSize || 10);
+    this.totalPages = Math.max(1, Math.ceil(this.totalItems / safePageSize));
+
+    if (this.totalPages <= 1) {
+      this.pages = [1];
+    } else {
+      const start = Math.max(1, Math.min(this.currentPage - 2, this.totalPages - 4));
+      const end = Math.min(this.totalPages, start + 4);
+      this.pages = Array.from({ length: end - start + 1 }, (_, index) => start + index);
+    }
+
+    this.firstItem = this.totalItems === 0 ? 0 : (this.currentPage - 1) * safePageSize + 1;
+    this.lastItem = Math.min(this.currentPage * safePageSize, this.totalItems);
+  }
+
+  private attachClickListener(): void {
+    this.detachClickListener();
+    this.unlistenDocumentClick = this.renderer.listen('document', 'click', (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (target && !this.elementRef.nativeElement.contains(target)) {
+        this.closeDropdown();
+      }
+    });
+  }
+
+  private detachClickListener(): void {
+    if (this.unlistenDocumentClick) {
+      this.unlistenDocumentClick();
+      this.unlistenDocumentClick = null;
     }
   }
 }

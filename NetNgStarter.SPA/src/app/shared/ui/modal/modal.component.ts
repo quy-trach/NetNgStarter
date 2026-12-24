@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import {
+  ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  HostListener,
   Input,
   OnChanges,
   OnDestroy,
@@ -17,6 +17,7 @@ import {
   templateUrl: './modal.component.html',
   styleUrl: './modal.component.scss',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ModalComponent implements OnChanges, OnDestroy {
   private readonly renderer = inject(Renderer2);
@@ -34,24 +35,40 @@ export class ModalComponent implements OnChanges, OnDestroy {
 
   @Output() close = new EventEmitter<void>();
 
+  private unlistenEscape: (() => void) | null = null;
+
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['isOpen']) {
+    if (changes['isOpen'] || changes['closeOnEscape']) {
       this.toggleScrollLock(this.isOpen);
+      this.syncEscapeListener();
     }
   }
 
   ngOnDestroy(): void {
     this.toggleScrollLock(false);
+    this.detachEscapeListener();
   }
 
   onClose(): void {
     this.close.emit();
   }
 
-  @HostListener('document:keydown.escape')
-  onEscape(): void {
+  private syncEscapeListener(): void {
     if (this.isOpen && this.closeOnEscape) {
-      this.onClose();
+      if (!this.unlistenEscape) {
+        this.unlistenEscape = this.renderer.listen('document', 'keydown.escape', () => {
+          this.onClose();
+        });
+      }
+    } else {
+      this.detachEscapeListener();
+    }
+  }
+
+  private detachEscapeListener(): void {
+    if (this.unlistenEscape) {
+      this.unlistenEscape();
+      this.unlistenEscape = null;
     }
   }
 

@@ -1,11 +1,14 @@
 import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ElementRef,
   EventEmitter,
-  HostListener,
   Input,
   OnChanges,
+  OnDestroy,
   Output,
+  Renderer2,
   SimpleChanges,
   forwardRef,
 } from '@angular/core';
@@ -29,6 +32,7 @@ export type DatePickerViewMode = 'days' | 'months' | 'years';
   templateUrl: './date-picker.component.html',
   styleUrl: './date-picker.component.scss',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -37,7 +41,7 @@ export type DatePickerViewMode = 'days' | 'months' | 'years';
     },
   ],
 })
-export class DatePickerComponent implements ControlValueAccessor, OnChanges {
+export class DatePickerComponent implements ControlValueAccessor, OnChanges, OnDestroy {
   @Input() id = '';
   @Input() name = '';
   @Input() placeholder = 'datePicker.placeholder';
@@ -63,29 +67,47 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
   yearRangeStart = Math.floor(new Date().getFullYear() / 12) * 12;
 
   calendarCells: CalendarCell[] = [];
+  yearRangeList: number[] = [];
+  isTodayDisabled = false;
+
   readonly weekdayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
   readonly monthNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+  private minIso: string | null = null;
+  private maxIso: string | null = null;
+  private unlistenDocumentClick: (() => void) | null = null;
+  private unlistenDocumentKeydown: (() => void) | null = null;
 
   private onChange: (val: string) => void = () => {};
   private onTouched: () => void = () => {};
 
-  constructor(private readonly elementRef: ElementRef<HTMLElement>) {
-    this.buildCalendar();
-  }
-
-  get yearRangeList(): number[] {
-    return Array.from({ length: 12 }, (_, idx) => this.yearRangeStart + idx);
-  }
-
-  get isTodayDisabled(): boolean {
-    const todayIso = this.getTodayIso();
-    return this.isIsoOutOfBounds(todayIso);
+  constructor(
+    private readonly elementRef: ElementRef<HTMLElement>,
+    private readonly renderer: Renderer2,
+    private readonly cdr: ChangeDetectorRef,
+  ) {
+    this.updateYearRangeList();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['minDate'] || changes['maxDate']) {
-      this.buildCalendar();
+      this.syncBounds();
+      if (this.isOpen) {
+        this.buildCalendar();
+      }
     }
+  }
+
+  ngOnDestroy(): void {
+    this.detachGlobalListeners();
+  }
+
+  trackByIndex(index: number): number {
+    return index;
+  }
+
+  trackByValue(_index: number, value: number | string): number | string {
+    return value;
   }
 
   togglePopup(event?: Event): void {
@@ -99,7 +121,7 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
   }
 
   openPopup(): void {
-    if (this.disabled) return;
+    if (this.disabled || this.isOpen) return;
     this.viewMode = 'days';
     const parsed = this.parseToYmd(this.selectedIso);
     if (parsed) {
@@ -111,15 +133,20 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
       this.viewMonth = now.getMonth() + 1;
     }
     this.yearRangeStart = Math.floor(this.viewYear / 12) * 12;
+    this.syncBounds();
+    this.updateYearRangeList();
     this.buildCalendar();
     this.isOpen = true;
+    this.attachGlobalListeners();
   }
 
   closePopup(): void {
     if (!this.isOpen) return;
     this.isOpen = false;
     this.viewMode = 'days';
+    this.detachGlobalListeners();
     this.onTouched();
+    this.cdr.markForCheck();
   }
 
   toggleViewMode(event: Event): void {
@@ -128,6 +155,7 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
       this.viewMode = 'months';
     } else if (this.viewMode === 'months') {
       this.yearRangeStart = Math.floor(this.viewYear / 12) * 12;
+      this.updateYearRangeList();
       this.viewMode = 'years';
     } else {
       this.viewMode = 'days';
@@ -148,6 +176,7 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
       this.viewYear--;
     } else {
       this.yearRangeStart -= 12;
+      this.updateYearRangeList();
     }
   }
 
@@ -165,6 +194,7 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
       this.viewYear++;
     } else {
       this.yearRangeStart += 12;
+      this.updateYearRangeList();
     }
   }
 
@@ -203,11 +233,11 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
     if (this.disabled) return;
     this.selectedIso = '';
     this.displayText = '';
-    this.buildCalendar();
+    this.detachGlobalListeners();
+    this.isOpen = false;
     this.onChange('');
     this.valueChange.emit('');
     this.onTouched();
-    this.isOpen = false;
   }
 
   onInputText(event: Event): void {
@@ -229,7 +259,9 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
 
     if (digits.length === 0) {
       this.selectedIso = '';
-      this.buildCalendar();
+      if (this.isOpen) {
+        this.buildCalendar();
+      }
       this.onChange('');
       this.valueChange.emit('');
       return;
@@ -246,7 +278,9 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
           this.selectedIso = iso;
           this.viewYear = year;
           this.viewMonth = month;
-          this.buildCalendar();
+          if (this.isOpen) {
+            this.buildCalendar();
+          }
           const outVal = this.formatOutput(iso);
           this.onChange(outVal);
           this.valueChange.emit(outVal);
@@ -285,7 +319,10 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
       this.selectedIso = '';
       this.displayText = '';
     }
-    this.buildCalendar();
+    if (this.isOpen) {
+      this.buildCalendar();
+    }
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: (val: string) => void): void {
@@ -298,22 +335,50 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
 
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
+    if (isDisabled && this.isOpen) {
+      this.closePopup();
+    }
+    this.cdr.markForCheck();
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.isOpen) return;
-    const target = event.target as Node | null;
-    if (target && !this.elementRef.nativeElement.contains(target)) {
-      this.closePopup();
+  private attachGlobalListeners(): void {
+    this.detachGlobalListeners();
+    this.unlistenDocumentClick = this.renderer.listen('document', 'click', (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (target && !this.elementRef.nativeElement.contains(target)) {
+        this.closePopup();
+      }
+    });
+    this.unlistenDocumentKeydown = this.renderer.listen(
+      'document',
+      'keydown.escape',
+      () => this.closePopup(),
+    );
+  }
+
+  private detachGlobalListeners(): void {
+    if (this.unlistenDocumentClick) {
+      this.unlistenDocumentClick();
+      this.unlistenDocumentClick = null;
+    }
+    if (this.unlistenDocumentKeydown) {
+      this.unlistenDocumentKeydown();
+      this.unlistenDocumentKeydown = null;
     }
   }
 
-  @HostListener('document:keydown.escape')
-  onEscapeKey(): void {
-    if (this.isOpen) {
-      this.closePopup();
-    }
+  private syncBounds(): void {
+    const minParsed = this.parseToYmd(this.minDate);
+    this.minIso = minParsed ? this.formatIso(minParsed.year, minParsed.month, minParsed.day) : null;
+
+    const maxParsed = this.parseToYmd(this.maxDate);
+    this.maxIso = maxParsed ? this.formatIso(maxParsed.year, maxParsed.month, maxParsed.day) : null;
+
+    this.isTodayDisabled = this.isIsoOutOfBounds(this.getTodayIso());
+  }
+
+  private updateYearRangeList(): void {
+    this.yearRangeList = Array.from({ length: 12 }, (_, idx) => this.yearRangeStart + idx);
   }
 
   private applySelectedIso(iso: string, emit: boolean): void {
@@ -324,7 +389,9 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
       this.viewYear = parsed.year;
       this.viewMonth = parsed.month;
     }
-    this.buildCalendar();
+    if (this.isOpen) {
+      this.buildCalendar();
+    }
 
     if (emit) {
       const outVal = this.formatOutput(iso);
@@ -355,53 +422,57 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
     const nextYear = month === 12 ? year + 1 : year;
 
     const todayIso = this.getTodayIso();
-    const cells: CalendarCell[] = [];
+    const minIso = this.minIso;
+    const maxIso = this.maxIso;
+    const selectedIso = this.selectedIso;
+    const cells: CalendarCell[] = new Array(42);
+    let idx = 0;
 
     // Leading days from previous month
     for (let i = startOffset - 1; i >= 0; i--) {
       const d = daysInPrevMonth - i;
       const iso = this.formatIso(prevYear, prevMonth, d);
-      cells.push({
+      cells[idx++] = {
         day: d,
         month: prevMonth,
         year: prevYear,
         iso,
         isCurrentMonth: false,
         isToday: iso === todayIso,
-        isSelected: iso === this.selectedIso,
-        isDisabled: this.isIsoOutOfBounds(iso),
-      });
+        isSelected: iso === selectedIso,
+        isDisabled: (minIso !== null && iso < minIso) || (maxIso !== null && iso > maxIso),
+      };
     }
 
     // Current month days
     for (let d = 1; d <= daysInCurrentMonth; d++) {
       const iso = this.formatIso(year, month, d);
-      cells.push({
+      cells[idx++] = {
         day: d,
         month,
         year,
         iso,
         isCurrentMonth: true,
         isToday: iso === todayIso,
-        isSelected: iso === this.selectedIso,
-        isDisabled: this.isIsoOutOfBounds(iso),
-      });
+        isSelected: iso === selectedIso,
+        isDisabled: (minIso !== null && iso < minIso) || (maxIso !== null && iso > maxIso),
+      };
     }
 
     // Trailing days from next month to fill 42 cells (6 rows x 7 cols)
-    const remaining = 42 - cells.length;
+    const remaining = 42 - idx;
     for (let d = 1; d <= remaining; d++) {
       const iso = this.formatIso(nextYear, nextMonth, d);
-      cells.push({
+      cells[idx++] = {
         day: d,
         month: nextMonth,
         year: nextYear,
         iso,
         isCurrentMonth: false,
         isToday: iso === todayIso,
-        isSelected: iso === this.selectedIso,
-        isDisabled: this.isIsoOutOfBounds(iso),
-      });
+        isSelected: iso === selectedIso,
+        isDisabled: (minIso !== null && iso < minIso) || (maxIso !== null && iso > maxIso),
+      };
     }
 
     this.calendarCells = cells;
@@ -409,16 +480,8 @@ export class DatePickerComponent implements ControlValueAccessor, OnChanges {
 
   private isIsoOutOfBounds(iso: string): boolean {
     if (!iso) return false;
-    const minParsed = this.parseToYmd(this.minDate);
-    if (minParsed) {
-      const minIso = this.formatIso(minParsed.year, minParsed.month, minParsed.day);
-      if (iso < minIso) return true;
-    }
-    const maxParsed = this.parseToYmd(this.maxDate);
-    if (maxParsed) {
-      const maxIso = this.formatIso(maxParsed.year, maxParsed.month, maxParsed.day);
-      if (iso > maxIso) return true;
-    }
+    if (this.minIso !== null && iso < this.minIso) return true;
+    if (this.maxIso !== null && iso > this.maxIso) return true;
     return false;
   }
 
