@@ -8,6 +8,16 @@ public interface IAccountAuthenticationStore
         string username,
         CancellationToken cancellationToken);
 
+    Task<LoginUser?> FindLoginUserByIdAsync(
+        long appUserId,
+        CancellationToken cancellationToken);
+
+    Task<bool> UpdatePasswordHashAsync(
+        long appUserId,
+        string newPasswordHash,
+        long actorUserId,
+        CancellationToken cancellationToken);
+
     Task<bool> IsActiveUserAsync(
         long appUserId,
         CancellationToken cancellationToken);
