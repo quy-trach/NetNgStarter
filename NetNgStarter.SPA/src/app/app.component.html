@@ -90,7 +90,7 @@
           class="menu-toggle btn"
           type="button"
           [attr.aria-label]="'navigation.toggle' | translate"
-          [attr.aria-expanded]="sidebarOpen || !sidebarCollapsed"
+          [attr.aria-expanded]="isSidebarExpanded"
           (click)="toggleSidebar()">
           <i class="bi bi-list" aria-hidden="true"></i>
         </button>

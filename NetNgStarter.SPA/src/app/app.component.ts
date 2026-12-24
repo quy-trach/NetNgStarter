@@ -97,6 +97,10 @@ export class AppComponent {
       });
   }
 
+  get isSidebarExpanded(): boolean {
+    return this.isMobileView() ? this.sidebarOpen : !this.sidebarCollapsed;
+  }
+
   toggleSidebar(): void {
     this.userMenuOpen = false;
     if (this.isMobileView()) {
@@ -295,6 +299,16 @@ export class AppComponent {
   onEscape(): void {
     if (this.userMenuOpen) {
       this.userMenuOpen = false;
+    }
+    if (this.sidebarOpen) {
+      this.sidebarOpen = false;
+    }
+  }
+
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    if (!this.isMobileView() && this.sidebarOpen) {
+      this.sidebarOpen = false;
     }
   }
 
