@@ -8,7 +8,7 @@ services:
       MSSQL_PID: ${MSSQL_PID:-Express}
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Configure MSSQL_SA_PASSWORD in .env}
     ports:
-      - '${SQL_PORT:-1433}:1433'
+      - '127.0.0.1:${SQL_PORT:-1433}:1433'
     volumes:
       - sql_data:/var/opt/mssql
     healthcheck:
@@ -37,7 +37,9 @@ services:
       Authentication__SigningKey: ${JWT_SIGNING_KEY:?Configure JWT_SIGNING_KEY in .env}
       Authentication__Issuer: NetNgStarter
       Authentication__Audience: NetNgStarter
+      Authentication__SeedAdminPassword: ${SEED_ADMIN_PASSWORD:-}
       Http__EnableHttpsRedirection: 'false'
+      Http__TrustAllProxies: 'true'
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
       Cors__AllowedOrigins__0: ${WEB_ORIGIN:-http://localhost:8080}
     volumes:
