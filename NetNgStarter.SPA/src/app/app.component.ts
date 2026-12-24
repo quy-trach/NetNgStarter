@@ -149,19 +149,28 @@ export class AppComponent {
 
   get currentPageTitle(): string {
     const currentRoute = this.router.url.split('?')[0];
-    const currentFunction = this.functionRows.find((item) => item.route === currentRoute);
+    const currentFunction = this.functionRows.find(
+      (item) =>
+        item.route === currentRoute ||
+        (item.route !== null && item.route !== '/' && currentRoute.startsWith(`${item.route}/`)),
+    );
+
     if (currentFunction) {
+      if (currentFunction.parentFunctionId !== null) {
+        const parent = this.functionRows.find(
+          (item) => item.functionId === currentFunction.parentFunctionId,
+        );
+        if (parent) {
+          return this.localizedName(parent);
+        }
+      }
       return this.localizedName(currentFunction);
     }
-    if (currentRoute === '/security/accounts/new') {
-      return this.translate.instant('security.accounts.addAccount');
+
+    if (currentRoute.startsWith('/security')) {
+      return this.translate.instant('security.title');
     }
-    if (currentRoute.startsWith('/security/accounts/')) {
-      return this.translate.instant('security.accounts.authorizeTitle');
-    }
-    if (currentRoute.startsWith('/security/functions/')) {
-      return this.translate.instant('security.functions.title');
-    }
+
     return this.translate.instant('home.title');
   }
 

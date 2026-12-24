@@ -160,6 +160,7 @@
   "security": {
     "title": "2. Security & System",
     "accounts": {
+      "eyebrow": "2.1. Account Management",
       "title": "Account list",
       "addAccount": "Add account",
       "account": "Account",
@@ -288,6 +289,7 @@
       "cannotChangeRolesSelf": "You cannot change roles for your own account."
     },
     "functions": {
+      "eyebrow": "2.2. Function Catalog",
       "title": "Function catalog",
       "addFunction": "Add function",
       "viewFunction": "View function",
@@ -413,6 +415,7 @@
       }
     },
     "auditLogs": {
+      "eyebrow": "2.3. Audit Logs",
       "title": "Audit Logs",
       "searchPlaceholder": "Search by actor, entity, ID, IP, or value...",
       "timestamp": "Timestamp",

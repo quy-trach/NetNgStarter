@@ -160,6 +160,7 @@
   "security": {
     "title": "2. Bảo mật & Hệ thống",
     "accounts": {
+      "eyebrow": "2.1. Quản lý tài khoản",
       "title": "Danh sách tài khoản",
       "addAccount": "Thêm tài khoản",
       "account": "Tài khoản",
@@ -288,6 +289,7 @@
       "cannotChangeRolesSelf": "Bạn không thể tự thay đổi vai trò của chính mình."
     },
     "functions": {
+      "eyebrow": "2.2. Danh mục chức năng",
       "title": "Danh mục chức năng",
       "addFunction": "Thêm chức năng",
       "viewFunction": "Xem chức năng",
@@ -413,6 +415,7 @@
       }
     },
     "auditLogs": {
+      "eyebrow": "2.3. Nhật ký hệ thống",
       "title": "Nhật ký hệ thống",
       "searchPlaceholder": "Tìm theo người thao tác, bảng, ID, IP hoặc giá trị...",
       "timestamp": "Thời gian",
