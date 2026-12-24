@@ -139,6 +139,19 @@
               </i>
             </button>
             <div class="user-menu-dropdown dropdown-menu dropdown-menu-end" [class.show]="userMenuOpen">
+              <button class="dropdown-item menu-item-btn" type="button" (click)="openChangePassword()">
+                <i class="bi bi-key" aria-hidden="true"></i>
+                {{ 'auth.changePasswordMenu' | translate }}
+              </button>
+              <button
+                class="dropdown-item warning-item"
+                type="button"
+                [disabled]="revokingAllSessions"
+                (click)="revokeAllSessions()">
+                <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+                {{ 'auth.revokeAllSessions' | translate }}
+              </button>
+              <div class="dropdown-divider my-1"></div>
               <button class="dropdown-item logout-item" type="button" (click)="logout()">
                 <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                 {{ 'common.logout' | translate }}
@@ -153,6 +166,11 @@
       </main>
     </div>
   </div>
+
+  <app-change-password-modal
+    [isOpen]="changePasswordOpen"
+    (close)="closeChangePassword()">
+  </app-change-password-modal>
 </ng-container>
 
 <ng-template #signIn>

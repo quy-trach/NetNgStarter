@@ -28,6 +28,47 @@ public sealed class AccountAuthenticationStore(
                 user.IsActive);
     }
 
+    public async Task<LoginUser?> FindLoginUserByIdAsync(
+        long appUserId,
+        CancellationToken cancellationToken)
+    {
+        var user = await dbContext.AppUsers
+            .AsNoTracking()
+            .SingleOrDefaultAsync(account => account.AppUserId == appUserId, cancellationToken);
+
+        return user is null
+            ? null
+            : new LoginUser(
+                user.AppUserId,
+                user.Username,
+                user.PasswordHash,
+                user.DisplayName,
+                user.IsActive);
+    }
+
+    public async Task<bool> UpdatePasswordHashAsync(
+        long appUserId,
+        string newPasswordHash,
+        long actorUserId,
+        CancellationToken cancellationToken)
+    {
+        var user = await dbContext.AppUsers
+            .SingleOrDefaultAsync(account => account.AppUserId == appUserId && account.IsActive, cancellationToken);
+
+        if (user is null)
+        {
+            return false;
+        }
+
+        user.PasswordHash = newPasswordHash;
+        user.UpdatedAt = DateTime.UtcNow;
+        user.UpdatedByUserId = actorUserId;
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        securityCache.InvalidateUser(appUserId);
+        return true;
+    }
+
     public Task<bool> IsActiveUserAsync(
         long appUserId,
         CancellationToken cancellationToken) =>

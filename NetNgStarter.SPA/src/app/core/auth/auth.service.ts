@@ -11,7 +11,13 @@ import {
   tap,
   throwError,
 } from 'rxjs';
-import { LoginRequest, LoginResponse, LogoutRequest, RefreshTokenRequest } from './auth.models';
+import {
+  ChangePasswordRequest,
+  LoginRequest,
+  LoginResponse,
+  LogoutRequest,
+  RefreshTokenRequest,
+} from './auth.models';
 import { apiBaseUrl } from '../api-config';
 import { CacheService } from '../services/cache.service';
 
@@ -72,6 +78,12 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${apiBaseUrl}/auth/login`, request).pipe(
       tap((response) => this.persistSession(response)),
     );
+  }
+
+  changePassword(request: ChangePasswordRequest): Observable<LoginResponse> {
+    return this.http
+      .post<LoginResponse>(`${apiBaseUrl}/auth/change-password`, request)
+      .pipe(tap((response) => this.persistSession(response)));
   }
 
   refreshSession(): Observable<LoginResponse> {

@@ -29,3 +29,8 @@ public sealed record RefreshTokenRotationResult(
     long AppUserId = 0,
     string Username = "",
     string DisplayName = "");
+
+public sealed record ChangePasswordResult(
+    bool Succeeded,
+    string? Error = null,
+    LoginResponse? Session = null);
