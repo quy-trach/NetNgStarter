@@ -195,9 +195,15 @@
 }
 
 @media (max-width: 576px) {
+  .modal-backdrop-custom {
+    padding: 12px;
+  }
+
   .modal-dialog-custom {
     max-width: 100% !important;
-    margin: 10px;
+    max-height: calc(100vh - 24px);
+    margin: 0;
+    border-radius: 12px;
   }
 
   .modal-header-custom {

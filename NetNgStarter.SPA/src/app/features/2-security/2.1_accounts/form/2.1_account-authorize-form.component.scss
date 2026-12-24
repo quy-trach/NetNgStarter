@@ -438,3 +438,18 @@
     font-family: var(--font-family-monospace, monospace);
   }
 }
+
+@media (max-width: 576px) {
+  .ng-select-container {
+    padding: 6px 8px;
+  }
+
+  .ng-value-container {
+    gap: 5px;
+
+    .ng-value {
+      padding: 3px 7px;
+      font-size: 0.78rem;
+    }
+  }
+}

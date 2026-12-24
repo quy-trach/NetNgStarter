@@ -30,6 +30,32 @@
   min-width: 155px;
 }
 
+// Balanced 3x2 grid on laptop viewports (992px - 1440px):
+// Row 1: Keyword | Entity | Action
+// Row 2: From Date | To Date | Search & Reset buttons
+@media (max-width: 1440px) and (min-width: 992px) {
+  .filter-card .filter-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(240px, 1fr);
+    align-items: end;
+    gap: 12px 14px;
+
+    .filter-item,
+    .filter-item.filter-item-search,
+    .filter-item.filter-item-select,
+    .filter-item.filter-item-date {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+    }
+
+    .filter-actions {
+      margin-left: 0;
+      justify-content: flex-end;
+    }
+  }
+}
+
 .changed-cols-wrap {
   display: flex;
   flex-wrap: wrap;
