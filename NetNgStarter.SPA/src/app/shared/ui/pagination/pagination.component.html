@@ -20,7 +20,7 @@
         </button>
 
         <ul class="dropdown-popover" *ngIf="isDropdownOpen">
-          <li *ngFor="let size of pageSizeOptions">
+          <li *ngFor="let size of pageSizeOptions; trackBy: trackByValue">
             <button
               class="dropdown-option"
               type="button"
@@ -75,7 +75,7 @@
       </li>
 
       <!-- Danh sách các số trang -->
-      <li *ngFor="let page of pages" class="page-item">
+      <li *ngFor="let page of pages; trackBy: trackByValue" class="page-item">
         <button
           class="page-btn number-btn"
           type="button"

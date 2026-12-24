@@ -1,4 +1,17 @@
-import { Component, ElementRef, EventEmitter, forwardRef, HostListener, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Output,
+  Renderer2,
+  SimpleChanges,
+  forwardRef,
+} from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface SelectOption {
@@ -11,6 +24,7 @@ export interface SelectOption {
   templateUrl: './custom-select.component.html',
   styleUrl: './custom-select.component.scss',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -19,7 +33,7 @@ export interface SelectOption {
     },
   ],
 })
-export class CustomSelectComponent implements ControlValueAccessor {
+export class CustomSelectComponent implements ControlValueAccessor, OnChanges, OnDestroy {
   @Input() options: SelectOption[] = [];
   @Input() placeholder = 'common.select';
   @Input() disabled = false;
@@ -27,36 +41,48 @@ export class CustomSelectComponent implements ControlValueAccessor {
 
   selectedValue: any = null;
   isOpen = false;
+  selectedLabel = 'common.select';
+  isPlaceholder = true;
 
+  private unlistenDocumentClick: (() => void) | null = null;
+  private unlistenDocumentKeydown: (() => void) | null = null;
   private onChange: (val: any) => void = () => {};
   private onTouched: () => void = () => {};
 
-  constructor(private readonly elementRef: ElementRef) {}
+  constructor(
+    private readonly elementRef: ElementRef<HTMLElement>,
+    private readonly renderer: Renderer2,
+    private readonly cdr: ChangeDetectorRef,
+  ) {}
 
-  get selectedLabel(): string {
-    const selected = this.options.find((opt) => opt.value === this.selectedValue);
-    if (selected) {
-      return selected.label;
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['options'] || changes['placeholder']) {
+      this.syncSelectedDisplay();
     }
-    return this.placeholder;
   }
 
-  get isPlaceholder(): boolean {
-    return !this.options.some((opt) => opt.value === this.selectedValue);
+  ngOnDestroy(): void {
+    this.detachGlobalListeners();
   }
 
   toggleDropdown(): void {
     if (this.disabled) return;
-    this.isOpen = !this.isOpen;
+    if (this.isOpen) {
+      this.closeDropdown();
+    } else {
+      this.isOpen = true;
+      this.attachGlobalListeners();
+    }
   }
 
   selectOption(opt: SelectOption): void {
     if (this.selectedValue !== opt.value) {
       this.selectedValue = opt.value;
+      this.syncSelectedDisplay();
       this.onChange(this.selectedValue);
       this.valueChange.emit(this.selectedValue);
     }
-    this.isOpen = false;
+    this.closeDropdown();
     this.onTouched();
   }
 
@@ -66,6 +92,8 @@ export class CustomSelectComponent implements ControlValueAccessor {
 
   writeValue(value: any): void {
     this.selectedValue = value;
+    this.syncSelectedDisplay();
+    this.cdr.markForCheck();
   }
 
   registerOnChange(fn: any): void {
@@ -78,12 +106,53 @@ export class CustomSelectComponent implements ControlValueAccessor {
 
   setDisabledState(isDisabled: boolean): void {
     this.disabled = isDisabled;
+    if (isDisabled && this.isOpen) {
+      this.closeDropdown();
+    }
+    this.cdr.markForCheck();
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.elementRef.nativeElement.contains(event.target)) {
-      this.isOpen = false;
+  private closeDropdown(): void {
+    if (!this.isOpen) return;
+    this.isOpen = false;
+    this.detachGlobalListeners();
+    this.cdr.markForCheck();
+  }
+
+  private syncSelectedDisplay(): void {
+    const selected = this.options.find((opt) => opt.value === this.selectedValue);
+    if (selected) {
+      this.selectedLabel = selected.label;
+      this.isPlaceholder = false;
+    } else {
+      this.selectedLabel = this.placeholder;
+      this.isPlaceholder = true;
+    }
+  }
+
+  private attachGlobalListeners(): void {
+    this.detachGlobalListeners();
+    this.unlistenDocumentClick = this.renderer.listen('document', 'click', (event: MouseEvent) => {
+      const target = event.target as Node | null;
+      if (target && !this.elementRef.nativeElement.contains(target)) {
+        this.closeDropdown();
+      }
+    });
+    this.unlistenDocumentKeydown = this.renderer.listen(
+      'document',
+      'keydown.escape',
+      () => this.closeDropdown(),
+    );
+  }
+
+  private detachGlobalListeners(): void {
+    if (this.unlistenDocumentClick) {
+      this.unlistenDocumentClick();
+      this.unlistenDocumentClick = null;
+    }
+    if (this.unlistenDocumentKeydown) {
+      this.unlistenDocumentKeydown();
+      this.unlistenDocumentKeydown = null;
     }
   }
 }
