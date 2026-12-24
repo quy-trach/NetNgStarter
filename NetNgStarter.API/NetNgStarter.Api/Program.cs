@@ -168,11 +168,15 @@ try
                 .AllowAnyHeader()
                 .AllowAnyMethod()));
 
+    var trustAllProxies = builder.Configuration.GetValue<bool>("Http:TrustAllProxies", false);
     builder.Services.Configure<ForwardedHeadersOptions>(options =>
     {
         options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-        options.KnownIPNetworks.Clear();
-        options.KnownProxies.Clear();
+        if (trustAllProxies)
+        {
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+        }
     });
 
     builder.Services.ConfigureHttpJsonOptions(options =>
@@ -190,6 +194,14 @@ try
 
     app.UseForwardedHeaders();
     app.UseMiddleware<GlobalExceptionMiddleware>();
+    app.Use(async (context, next) =>
+    {
+        context.Response.Headers.TryAdd("X-Content-Type-Options", "nosniff");
+        context.Response.Headers.TryAdd("X-Frame-Options", "DENY");
+        context.Response.Headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
+        context.Response.Headers.TryAdd("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+        await next();
+    });
     app.UseSerilogRequestLogging(options =>
     {
         options.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0} ms";
@@ -227,6 +239,11 @@ try
             if (ctx.Context.Request.Path.StartsWithSegments("/uploads", StringComparison.OrdinalIgnoreCase))
             {
                 ctx.Context.Response.Headers.CacheControl = "public,max-age=604800";
+                ctx.Context.Response.Headers.XContentTypeOptions = "nosniff";
+                if (ctx.File.Name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+                {
+                    ctx.Context.Response.Headers.ContentDisposition = "attachment";
+                }
             }
         }
     });

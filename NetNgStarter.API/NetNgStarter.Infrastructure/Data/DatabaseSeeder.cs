@@ -1,4 +1,7 @@
+using System.Security.Cryptography;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using NetNgStarter.Application.Accounts.Services;
 using NetNgStarter.Domain.Accounts;
@@ -14,6 +17,8 @@ public static class DatabaseSeeder
         using var scope = serviceProvider.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<NetNgStarterDbContext>();
         var passwordHashService = scope.ServiceProvider.GetRequiredService<IPasswordHashService>();
+        var configuration = scope.ServiceProvider.GetService<IConfiguration>();
+        var environment = scope.ServiceProvider.GetService<IHostEnvironment>();
         var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DatabaseSeeder");
 
         await dbContext.Database.MigrateAsync(cancellationToken);
@@ -200,10 +205,12 @@ public static class DatabaseSeeder
         // 3. Seed default administrator account if no users exist yet
         if (!await dbContext.AppUsers.AnyAsync(cancellationToken))
         {
+            var (initialPassword, passwordSource) = ResolveInitialAdminPassword(configuration, environment);
+
             var adminUser = new AppUser
             {
                 Username = "admin",
-                PasswordHash = passwordHashService.Hash("Admin@123"),
+                PasswordHash = passwordHashService.Hash(initialPassword),
                 DisplayName = "System Administrator",
                 IsActive = true,
                 CreatedAt = now
@@ -243,7 +250,41 @@ public static class DatabaseSeeder
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Seeded default administrator account 'admin' (password: Admin@123). Please change immediately in production.");
+
+            if (passwordSource == "configured")
+            {
+                logger.LogInformation("Seeded default administrator account 'admin' using configured Authentication:SeedAdminPassword.");
+            }
+            else if (passwordSource == "development")
+            {
+                logger.LogInformation("Seeded default administrator account 'admin' (development password: Admin@123). Change immediately before deploying.");
+            }
+            else
+            {
+                logger.LogWarning(
+                    "Authentication:SeedAdminPassword was not configured in a non-development environment. Seeded 'admin' with one-time generated password: {GeneratedPassword} — change immediately after first sign-in.",
+                    initialPassword);
+            }
         }
+    }
+
+    private static (string Password, string Source) ResolveInitialAdminPassword(
+        IConfiguration? configuration,
+        IHostEnvironment? environment)
+    {
+        var configured = configuration?["Authentication:SeedAdminPassword"]?.Trim();
+        if (!string.IsNullOrWhiteSpace(configured))
+        {
+            return (configured, "configured");
+        }
+
+        if (environment is null || environment.IsDevelopment())
+        {
+            return ("Admin@123", "development");
+        }
+
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+        var generated = RandomNumberGenerator.GetString(alphabet, 20);
+        return (generated, "generated");
     }
 }
