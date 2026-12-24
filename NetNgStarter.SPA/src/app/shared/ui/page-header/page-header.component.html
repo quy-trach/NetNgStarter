@@ -1,7 +1,7 @@
-<section class="crud-page-header">
+<section class="crud-page-header" [class.header-eyebrow-only]="eyebrow && !title">
   <div class="header-content">
-    <p *ngIf="eyebrow" class="eyebrow">{{ eyebrow | translate }}</p>
-    <h1 class="page-title">{{ title | translate }}</h1>
+    <p *ngIf="eyebrow" class="eyebrow" [class.eyebrow-prominent]="!title">{{ eyebrow | translate }}</p>
+    <h1 *ngIf="title" class="page-title">{{ title | translate }}</h1>
     <p *ngIf="subtitle" class="page-subtitle">{{ subtitle | translate }}</p>
   </div>
   <div class="header-actions">

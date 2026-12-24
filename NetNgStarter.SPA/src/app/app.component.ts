@@ -2,8 +2,9 @@ import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, HostListener, Inject, ViewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { filter } from 'rxjs';
+import { filter, finalize } from 'rxjs';
 import { AuthService } from './core/auth/auth.service';
+import { ConfirmationDialogService } from './core/feedback/confirmation-dialog.service';
 import { ToastNotificationService } from './core/feedback/toast-notification.service';
 import { CommonService } from './core/services/common.service';
 import { FunctionCatalogItem, SecurityApiService } from './features/2-security/2-security-api.service';
@@ -38,6 +39,8 @@ export class AppComponent {
   sidebarOpen = false;
   sidebarCollapsed = false;
   userMenuOpen = false;
+  changePasswordOpen = false;
+  revokingAllSessions = false;
   language: Language = 'vi';
   navigationGroups: NavigationItem[] = [];
   navigationLoading = false;
@@ -52,6 +55,7 @@ export class AppComponent {
     public readonly authService: AuthService,
     private readonly securityApi: SecurityApiService,
     private readonly toast: ToastNotificationService,
+    private readonly confirmation: ConfirmationDialogService,
     private readonly permissionService: PermissionService,
     private readonly commonService: CommonService,
   ) {
@@ -145,19 +149,28 @@ export class AppComponent {
 
   get currentPageTitle(): string {
     const currentRoute = this.router.url.split('?')[0];
-    const currentFunction = this.functionRows.find((item) => item.route === currentRoute);
+    const currentFunction = this.functionRows.find(
+      (item) =>
+        item.route === currentRoute ||
+        (item.route !== null && item.route !== '/' && currentRoute.startsWith(`${item.route}/`)),
+    );
+
     if (currentFunction) {
+      if (currentFunction.parentFunctionId !== null) {
+        const parent = this.functionRows.find(
+          (item) => item.functionId === currentFunction.parentFunctionId,
+        );
+        if (parent) {
+          return this.localizedName(parent);
+        }
+      }
       return this.localizedName(currentFunction);
     }
-    if (currentRoute === '/security/accounts/new') {
-      return this.translate.instant('security.accounts.addAccount');
+
+    if (currentRoute.startsWith('/security')) {
+      return this.translate.instant('security.title');
     }
-    if (currentRoute.startsWith('/security/accounts/')) {
-      return this.translate.instant('security.accounts.authorizeTitle');
-    }
-    if (currentRoute.startsWith('/security/functions/')) {
-      return this.translate.instant('security.functions.title');
-    }
+
     return this.translate.instant('home.title');
   }
 
@@ -283,6 +296,41 @@ export class AppComponent {
     if (this.userMenuOpen) {
       this.userMenuOpen = false;
     }
+  }
+
+  openChangePassword(): void {
+    this.userMenuOpen = false;
+    this.changePasswordOpen = true;
+  }
+
+  closeChangePassword(): void {
+    this.changePasswordOpen = false;
+  }
+
+  revokeAllSessions(): void {
+    this.userMenuOpen = false;
+    if (this.revokingAllSessions) {
+      return;
+    }
+
+    this.confirmation
+      .confirmWarning('auth.revokeAllConfirm', undefined, {
+        confirmLabelKey: 'auth.revokeAllSessions',
+      })
+      .subscribe((confirmed) => {
+        if (!confirmed) {
+          return;
+        }
+
+        this.revokingAllSessions = true;
+        this.authService
+          .revokeAllSessions()
+          .pipe(finalize(() => (this.revokingAllSessions = false)))
+          .subscribe({
+            next: () => this.toast.info('auth.revokeAllSuccess'),
+            error: (error) => this.toast.handleHttpError(error, {}, 'auth.requestFailed'),
+          });
+      });
   }
 
   logout(): void {

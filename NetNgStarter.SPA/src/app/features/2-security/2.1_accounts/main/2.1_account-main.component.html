@@ -1,7 +1,5 @@
 <!-- Page Header -->
-<app-page-header
-  [eyebrow]="'security.title'"
-  [title]="'security.accounts.title'">
+<app-page-header [eyebrow]="'security.accounts.eyebrow'">
   <button
     *hasPermission="['ADMIN_USERS', 'VIEW']"
     class="btn btn-outline-secondary btn-sm"

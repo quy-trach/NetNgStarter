@@ -19,3 +19,9 @@ export interface RefreshTokenRequest {
 export interface LogoutRequest {
   refreshToken: string | null;
 }
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}

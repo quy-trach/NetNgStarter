@@ -132,11 +132,35 @@
     "connectionError": "Không thể kết nối máy chủ. Kiểm tra API đang chạy và thử lại.",
     "requestFailed": "Không thể hoàn tất yêu cầu. Vui lòng thử lại.",
     "systemSecure": "Bảo mật đăng nhập",
-    "copyright": "© 2026 NetNgStarter · Bộ khung .NET 10 & Angular 19"
+    "copyright": "© 2026 NetNgStarter · Bộ khung .NET 10 & Angular 19",
+    "changePasswordMenu": "Đổi mật khẩu",
+    "revokeAllSessions": "Đăng xuất mọi thiết bị",
+    "revokeAllConfirm": "Thao tác này sẽ đăng xuất tất cả phiên đang hoạt động trên mọi trình duyệt và thiết bị. Tiếp tục?",
+    "revokeAllSuccess": "Đã đăng xuất khỏi toàn bộ thiết bị.",
+    "changePassword": {
+      "title": "Đổi mật khẩu",
+      "subtitle": "Sau khi đổi mật khẩu, mọi thiết bị đăng nhập khác sẽ tự động bị đăng xuất.",
+      "currentPassword": "Mật khẩu hiện tại",
+      "currentPlaceholder": "Nhập mật khẩu hiện tại",
+      "newPassword": "Mật khẩu mới",
+      "newPlaceholder": "Tối thiểu 12 ký tự",
+      "confirmPassword": "Xác nhận mật khẩu mới",
+      "confirmPlaceholder": "Nhập lại mật khẩu mới",
+      "submit": "Cập nhật mật khẩu",
+      "messages": {
+        "success": "Đổi mật khẩu thành công. Các phiên đăng nhập khác đã bị thu hồi.",
+        "currentRequired": "Vui lòng nhập mật khẩu hiện tại.",
+        "confirmRequired": "Vui lòng xác nhận mật khẩu mới.",
+        "invalidCurrentPassword": "Mật khẩu hiện tại không đúng.",
+        "samePassword": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+        "tooManyAttempts": "Bạn thử đổi mật khẩu quá nhiều lần. Vui lòng chờ 1 phút."
+      }
+    }
   },
   "security": {
     "title": "2. Bảo mật & Hệ thống",
     "accounts": {
+      "eyebrow": "2.1. Quản lý tài khoản",
       "title": "Danh sách tài khoản",
       "addAccount": "Thêm tài khoản",
       "account": "Tài khoản",
@@ -265,6 +289,7 @@
       "cannotChangeRolesSelf": "Bạn không thể tự thay đổi vai trò của chính mình."
     },
     "functions": {
+      "eyebrow": "2.2. Danh mục chức năng",
       "title": "Danh mục chức năng",
       "addFunction": "Thêm chức năng",
       "viewFunction": "Xem chức năng",
@@ -390,6 +415,7 @@
       }
     },
     "auditLogs": {
+      "eyebrow": "2.3. Nhật ký hệ thống",
       "title": "Nhật ký hệ thống",
       "searchPlaceholder": "Tìm theo người thao tác, bảng, ID, IP hoặc giá trị...",
       "timestamp": "Thời gian",

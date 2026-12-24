@@ -7,12 +7,14 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { CommonService } from './core/services/common.service';
+import { ChangePasswordModalComponent } from './features/auth/change-password-modal/change-password-modal.component';
 import { LoginComponent } from './features/auth/login.component';
 import { SharedModule } from './shared/shared.module';
 
 @NgModule({
   declarations: [
     AppComponent,
+    ChangePasswordModalComponent,
     LoginComponent,
   ],
   imports: [

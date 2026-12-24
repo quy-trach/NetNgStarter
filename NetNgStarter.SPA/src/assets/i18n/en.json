@@ -132,11 +132,35 @@
     "connectionError": "Unable to connect to the server. Check that the API is running and try again.",
     "requestFailed": "The request could not be completed. Please try again.",
     "systemSecure": "Secure sign-in",
-    "copyright": "© 2026 NetNgStarter · .NET 10 & Angular 19 Starter Kit"
+    "copyright": "© 2026 NetNgStarter · .NET 10 & Angular 19 Starter Kit",
+    "changePasswordMenu": "Change password",
+    "revokeAllSessions": "Sign out all devices",
+    "revokeAllConfirm": "This will sign out all active sessions across every browser and device. Continue?",
+    "revokeAllSuccess": "All active sessions have been signed out.",
+    "changePassword": {
+      "title": "Change Password",
+      "subtitle": "Updating your password will sign out all other active devices.",
+      "currentPassword": "Current password",
+      "currentPlaceholder": "Enter your current password",
+      "newPassword": "New password",
+      "newPlaceholder": "At least 12 characters",
+      "confirmPassword": "Confirm new password",
+      "confirmPlaceholder": "Re-enter your new password",
+      "submit": "Update Password",
+      "messages": {
+        "success": "Password updated. Other sessions have been signed out.",
+        "currentRequired": "Please enter your current password.",
+        "confirmRequired": "Please confirm your new password.",
+        "invalidCurrentPassword": "Your current password is incorrect.",
+        "samePassword": "New password must be different from your current password.",
+        "tooManyAttempts": "Too many password change attempts. Please wait a minute and try again."
+      }
+    }
   },
   "security": {
     "title": "2. Security & System",
     "accounts": {
+      "eyebrow": "2.1. Account Management",
       "title": "Account list",
       "addAccount": "Add account",
       "account": "Account",
@@ -265,6 +289,7 @@
       "cannotChangeRolesSelf": "You cannot change roles for your own account."
     },
     "functions": {
+      "eyebrow": "2.2. Function Catalog",
       "title": "Function catalog",
       "addFunction": "Add function",
       "viewFunction": "View function",
@@ -390,6 +415,7 @@
       }
     },
     "auditLogs": {
+      "eyebrow": "2.3. Audit Logs",
       "title": "Audit Logs",
       "searchPlaceholder": "Search by actor, entity, ID, IP, or value...",
       "timestamp": "Timestamp",
