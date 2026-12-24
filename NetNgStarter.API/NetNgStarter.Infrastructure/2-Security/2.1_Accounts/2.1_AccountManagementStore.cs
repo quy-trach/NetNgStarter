@@ -213,8 +213,10 @@ public sealed class AccountManagementStore(
             return new(AccountMutationStatus.InvalidRoles, Error: "security.accounts.messages.invalidAccount");
         }
 
-        var isCurrentAdmin = account.IsActive &&
-            account.UserRoleAppUsers.Any(ur => ur.Role != null && ur.Role.IsActive && ur.Role.RoleCode == "SYSTEM_ADMIN");
+        var hadSystemAdminRole = account.UserRoleAppUsers.Any(
+            ur => ur.Role != null && ur.Role.IsActive && ur.Role.RoleCode == "SYSTEM_ADMIN");
+        var isCurrentAdmin = account.IsActive && hadSystemAdminRole;
+        var willHaveSystemAdminRole = roles.Any(r => r.RoleCode == "SYSTEM_ADMIN");
 
         if (actorUserId == appUserId)
         {
@@ -281,6 +283,35 @@ public sealed class AccountManagementStore(
                     AssignedAt = now,
                     AssignedByUserId = actorUserId
                 });
+            }
+        }
+
+        // When demoting a SYSTEM_ADMIN to non-admin roles, strip stale SECURITY module permissions
+        // so the demoted user does not retain ghost admin menu entries that fail with 403.
+        if (hadSystemAdminRole && !willHaveSystemAdminRole)
+        {
+            var securityModuleId = await dbContext.Functions
+                .AsNoTracking()
+                .Where(f => f.FunctionCode == "SECURITY")
+                .Select(f => (int?)f.FunctionId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (securityModuleId.HasValue)
+            {
+                var securityFunctionIds = await dbContext.Functions
+                    .AsNoTracking()
+                    .Where(f => f.FunctionId == securityModuleId.Value || f.ParentFunctionId == securityModuleId.Value)
+                    .Select(f => f.FunctionId)
+                    .ToHashSetAsync(cancellationToken);
+
+                var staleSecurityPerms = await dbContext.UserFunctionPermissions
+                    .Where(p => p.AppUserId == account.AppUserId && securityFunctionIds.Contains(p.FunctionId))
+                    .ToListAsync(cancellationToken);
+
+                if (staleSecurityPerms.Count > 0)
+                {
+                    dbContext.UserFunctionPermissions.RemoveRange(staleSecurityPerms);
+                }
             }
         }
 
@@ -353,7 +384,11 @@ public sealed class AccountManagementStore(
 
         var isUserAdmin = await dbContext.UserRoles
             .AsNoTracking()
-            .AnyAsync(ur => ur.AppUserId == appUserId && ur.Role.RoleCode == "SYSTEM_ADMIN", cancellationToken);
+            .AnyAsync(
+                ur => ur.AppUserId == appUserId &&
+                      ur.Role.IsActive &&
+                      ur.Role.RoleCode == "SYSTEM_ADMIN",
+                cancellationToken);
 
         var securityModule = functions.FirstOrDefault(f => f.FunctionCode == "SECURITY");
         var securityModuleId = securityModule?.FunctionId ?? -1;
@@ -426,7 +461,8 @@ public sealed class AccountManagementStore(
             account.Username,
             account.DisplayName,
             actions,
-            moduleDtos);
+            moduleDtos,
+            isUserAdmin);
     }
 
     public async Task<AuthorizeUserResult> AuthorizeUserAsync(
@@ -447,8 +483,8 @@ public sealed class AccountManagementStore(
             return new AuthorizeUserResult(false, "AccountNotFound");
         }
 
-        var isCurrentAdmin = account.IsActive &&
-            account.UserRoleAppUsers.Any(ur => ur.Role != null && ur.Role.IsActive && ur.Role.RoleCode == "SYSTEM_ADMIN");
+        var hasSystemAdminRole = account.UserRoleAppUsers.Any(
+            ur => ur.Role != null && ur.Role.IsActive && ur.Role.RoleCode == "SYSTEM_ADMIN");
 
         var distinctFunctionIds = functionIds.Distinct().ToHashSet();
 
@@ -469,11 +505,21 @@ public sealed class AccountManagementStore(
         var canExportExcel = actionSet.Contains("EXPORT_EXCEL") || actionSet.Contains("EXPORT");
         var canExportPdf = actionSet.Contains("EXPORT_PDF") || actionSet.Contains("EXPORT");
 
+        var isRemovingCoreAdminActions = !canView || !canCreate || !canUpdate || !canDelete;
+
+        if (hasSystemAdminRole && isRemovingCoreAdminActions)
+        {
+            var errorKey = actorUserId == appUserId
+                ? "security.accounts.messages.cannotRemoveSelfAdminActions"
+                : "security.accounts.messages.cannotRemoveAdminActions";
+            return new AuthorizeUserResult(false, errorKey);
+        }
+
         var securityModule = await dbContext.Functions
             .AsNoTracking()
             .FirstOrDefaultAsync(f => f.FunctionCode == "SECURITY" && f.IsActive, cancellationToken);
 
-        if (securityModule is not null)
+        if (securityModule is not null && hasSystemAdminRole)
         {
             var securityFunctionIds = await dbContext.Functions
                 .AsNoTracking()
@@ -481,33 +527,13 @@ public sealed class AccountManagementStore(
                 .Select(f => f.FunctionId)
                 .ToListAsync(cancellationToken);
 
-            if (actorUserId == appUserId && isCurrentAdmin)
+            var isRemovingSecurity = securityFunctionIds.Any(sfId => !validFunctions.Contains(sfId));
+            if (isRemovingSecurity)
             {
-                var isRemovingSecurity = securityFunctionIds.Any(sfId => !validFunctions.Contains(sfId));
-                if (isRemovingSecurity)
-                {
-                    return new AuthorizeUserResult(false, "security.accounts.messages.cannotDeauthorizeSelfSecurity");
-                }
-            }
-            else if (isCurrentAdmin)
-            {
-                var isRemovingSecurity = securityFunctionIds.Any(sfId => !validFunctions.Contains(sfId));
-                if (isRemovingSecurity)
-                {
-                    var otherActiveAdminExists = await dbContext.UserRoles
-                        .AsNoTracking()
-                        .AnyAsync(
-                            ur => ur.AppUserId != appUserId &&
-                                  ur.AppUser.IsActive &&
-                                  ur.Role.IsActive &&
-                                  ur.Role.RoleCode == "SYSTEM_ADMIN",
-                            cancellationToken);
-
-                    if (!otherActiveAdminExists)
-                    {
-                        return new AuthorizeUserResult(false, "security.accounts.messages.cannotRemoveLastAdminSecurity");
-                    }
-                }
+                var errorKey = actorUserId == appUserId
+                    ? "security.accounts.messages.cannotDeauthorizeSelfSecurity"
+                    : "security.accounts.messages.cannotDeauthorizeAdminSecurity";
+                return new AuthorizeUserResult(false, errorKey);
             }
         }
 

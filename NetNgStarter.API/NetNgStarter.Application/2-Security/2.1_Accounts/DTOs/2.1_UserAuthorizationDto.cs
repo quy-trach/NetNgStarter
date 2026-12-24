@@ -5,7 +5,8 @@ public sealed record UserAuthorizationResponseDto(
     string Username,
     string DisplayName,
     IReadOnlyList<string> Actions,
-    IReadOnlyList<UserModulePermissionDto> Modules);
+    IReadOnlyList<UserModulePermissionDto> Modules,
+    bool IsSystemAdmin = false);
 
 public sealed record UserModulePermissionDto(
     int FunctionId,

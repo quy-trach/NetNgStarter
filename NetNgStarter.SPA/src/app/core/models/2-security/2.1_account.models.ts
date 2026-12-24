@@ -71,6 +71,7 @@ export interface UserAuthorizationData {
   displayName: string;
   actions: string[];
   modules: UserModulePermissionNode[];
+  isSystemAdmin?: boolean;
 }
 
 export interface AuthorizeUserRequest {
