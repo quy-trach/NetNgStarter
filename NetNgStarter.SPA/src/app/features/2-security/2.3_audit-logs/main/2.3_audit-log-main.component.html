@@ -1,6 +1,4 @@
-<app-page-header
-  [eyebrow]="'security.title'"
-  [title]="'security.auditLogs.title'">
+<app-page-header [eyebrow]="'security.auditLogs.eyebrow'">
   <button
     *hasPermission="['ADMIN_AUDIT_LOGS', 'VIEW']"
     class="btn btn-outline-secondary btn-sm"
